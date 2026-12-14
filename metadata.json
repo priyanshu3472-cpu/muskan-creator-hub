@@ -1,0 +1,6 @@
+{
+  "name": "Muskan — Creator Bio Hub",
+  "description": "Fashion, lifestyle & social media creator bio hub for Muskan (@fake_smiileee_04) with synced Instagram insights, 3D real collaboration showcase, and one-click Instagram DM campaign booking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
