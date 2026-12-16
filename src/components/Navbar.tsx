@@ -1,133 +1,142 @@
-import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
-import { buildInstagramProfileUrl } from '../utils/inquiryBuilder';
+import React from 'react';
+import { Menu, ShoppingBag } from 'lucide-react';
 
 interface NavbarProps {
   creatorName: string;
-  instagramHandle: string;
-  instagramProfileUrl: string;
-  hasProducts: boolean;
-  onWorkWithMe: () => void;
+  cartCount: number;
+  creatorMode: boolean;
+  onShopStore: () => void;
+  onOpenCart: () => void;
+  onOpenMenu: () => void;
+  onNavigate: (sectionId: string) => void;
 }
 
 export function Navbar({
   creatorName,
-  instagramHandle,
-  instagramProfileUrl,
-  hasProducts,
-  onWorkWithMe,
+  cartCount,
+  creatorMode,
+  onShopStore,
+  onOpenCart,
+  onOpenMenu,
+  onNavigate,
 }: NavbarProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const igHref = buildInstagramProfileUrl(instagramHandle, instagramProfileUrl);
-
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[var(--accent-border)] transition-colors duration-200">
-      <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4 sm:gap-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+    <header className="sticky top-0 z-40 h-16 bg-white/95 backdrop-blur-md border-b border-[#F3D5DC]">
+      <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        {/* Zone 1: Brand Wordmark */}
         <a
-          href="#top"
-          className="font-display text-2xl font-semibold tracking-tight text-[#3A2026] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] rounded"
+          href="#bio-hub"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate('bio-hub');
+          }}
+          className="font-display text-2xl font-bold tracking-tight text-[#1F1A1C] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D83A56] rounded"
         >
           {creatorName}
         </a>
 
-        {/* Zone 2: Clean single-line text nav links */}
+        {/* Zone 2: Clean Desktop Navigation Links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-[#6B4A52]"
+          className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#5D4C52]"
         >
           <a
-            href="#story-reach"
-            className="hover:text-[#3A2026] transition-colors whitespace-nowrap shrink-0"
+            href="#bio-hub"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('bio-hub');
+            }}
+            className="hover:text-[#D83A56] transition-colors whitespace-nowrap shrink-0 py-1.5"
           >
-            Story &amp; Reach
+            Bio Hub
           </a>
           <a
-            href="#my-work"
-            className="hover:text-[#3A2026] transition-colors whitespace-nowrap shrink-0"
+            href="#store"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('store');
+            }}
+            className="hover:text-[#D83A56] transition-colors whitespace-nowrap shrink-0 py-1.5"
           >
-            See My Work
+            My Store
           </a>
-          {hasProducts && (
-            <a
-              href="#my-products"
-              className="hover:text-[#3A2026] transition-colors whitespace-nowrap shrink-0"
-            >
-              My Products
-            </a>
-          )}
           <a
-            href={igHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[var(--accent)] transition-colors whitespace-nowrap shrink-0"
+            href="#media-kit"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('media-kit');
+            }}
+            className="hover:text-[#D83A56] transition-colors whitespace-nowrap shrink-0 py-1.5"
           >
-            Instagram
+            Media Kit
+          </a>
+          <a
+            href="#collaborations"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('collaborations');
+            }}
+            className="hover:text-[#D83A56] transition-colors whitespace-nowrap shrink-0 py-1.5"
+          >
+            Collaborations
+          </a>
+          <a
+            href="#work-with-me"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('work-with-me');
+            }}
+            className="hover:text-[#D83A56] transition-colors whitespace-nowrap shrink-0 py-1.5"
+          >
+            Work With Me
           </a>
         </nav>
 
-        {/* Zone 3: Primary action + mobile navigation toggle */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Zone 3: Shop CTA, Cart Trigger, and Slide-Out Menu Button */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {creatorMode && (
+            <span className="hidden sm:inline-block text-[11px] font-semibold text-[#D83A56] pr-1 whitespace-nowrap">
+              Creator Mode On
+            </span>
+          )}
+
           <button
             type="button"
-            onClick={onWorkWithMe}
-            className="px-4 sm:px-5 py-2.5 min-h-[40px] text-sm font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:scale-[0.98] rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            onClick={onShopStore}
+            className="px-4 py-2 min-h-[40px] rounded-xl bg-[#D83A56] hover:bg-[#BF2D48] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D83A56]"
           >
-            Work With Me
+            Shop Store
           </button>
 
           <button
             type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileMenuOpen}
-            className="md:hidden w-11 h-11 rounded-lg border border-[var(--accent-border)] text-[#3A2026] flex items-center justify-center hover:bg-[var(--accent-soft)] transition-colors cursor-pointer"
+            onClick={onOpenCart}
+            aria-label={`Open shopping bag (${cartCount} ${cartCount === 1 ? 'item' : 'items'})`}
+            data-testid="header-cart-button"
+            className="relative min-w-[44px] min-h-[44px] px-2.5 rounded-xl border border-[#F3D5DC] bg-[#FFF5F7] hover:bg-[#FCE7EB] text-[#1F1A1C] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D83A56]"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            <ShoppingBag className="w-4 h-4 text-[#D83A56]" />
+            {cartCount > 0 && (
+              <span
+                data-testid="header-cart-count"
+                className="font-mono text-xs font-semibold tabular-nums text-[#D83A56]"
+              >
+                {cartCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenMenu}
+            aria-label="Open navigation menu"
+            data-testid="hamburger-menu-button"
+            className="min-w-[44px] min-h-[44px] rounded-xl border border-[#F3D5DC] bg-white hover:bg-[#FFF5F7] text-[#1F1A1C] inline-flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D83A56]"
+          >
+            <Menu className="w-5 h-5" />
           </button>
         </div>
       </div>
-
-      {/* Collapsible Phone Navigation Panel */}
-      {mobileMenuOpen && (
-        <nav
-          aria-label="Mobile navigation"
-          className="md:hidden border-t border-[var(--accent-border)] bg-white px-4 py-3 flex flex-col gap-1"
-        >
-          <a
-            href="#story-reach"
-            onClick={() => setMobileMenuOpen(false)}
-            className="py-3 px-3 rounded-lg text-sm font-medium text-[#3A2026] hover:bg-[var(--accent-soft)] transition-colors"
-          >
-            Story, Reach &amp; Colour Wheel
-          </a>
-          <a
-            href="#my-work"
-            onClick={() => setMobileMenuOpen(false)}
-            className="py-3 px-3 rounded-lg text-sm font-medium text-[#3A2026] hover:bg-[var(--accent-soft)] transition-colors"
-          >
-            See My Work
-          </a>
-          {hasProducts && (
-            <a
-              href="#my-products"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-3 px-3 rounded-lg text-sm font-medium text-[#3A2026] hover:bg-[var(--accent-soft)] transition-colors"
-            >
-              My Products
-            </a>
-          )}
-          <a
-            href={igHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setMobileMenuOpen(false)}
-            className="py-3 px-3 rounded-lg text-sm font-medium text-[var(--accent-text)] hover:bg-[var(--accent-soft)] transition-colors"
-          >
-            Instagram (@{instagramHandle})
-          </a>
-        </nav>
-      )}
     </header>
   );
 }
