@@ -10,6 +10,7 @@ import {
   getApprovedPaymentStatus,
   getInitialOrderStatuses,
   getTrackingStageIndex,
+  isRealPhysicalLetterOrder,
   mergeUniqueOrderIds,
   normalizePhoneLookupKey,
   sha256Hex,
@@ -168,5 +169,64 @@ test('mergeUniqueOrderIds deduplicates and preserves order across sources', () =
   assert.deepEqual(
     mergeUniqueOrderIds(['MK-20261217-1001', ' '], ['MK-20261217-1001', 'MK-20261217-1002'], ['x']),
     ['MK-20261217-1001', 'MK-20261217-1002']
+  );
+});
+
+test('isRealPhysicalLetterOrder accepts only prepaid UPI QR Physical Letter orders with screenshot and message', () => {
+  const validScreenshot =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+  assert.equal(
+    isRealPhysicalLetterOrder({
+      paymentMethod: 'DIRECT_QR',
+      paymentScreenshotUrl: validScreenshot,
+      letterMessage: 'Wishing you endless warmth and happiness on your special day!',
+      items: [{ id: 'prod-custom-letter' }],
+    }),
+    true
+  );
+
+  // Rejects legacy COD orders
+  assert.equal(
+    isRealPhysicalLetterOrder({
+      paymentMethod: 'COD',
+      paymentScreenshotUrl: validScreenshot,
+      letterMessage: 'Wishing you endless warmth and happiness on your special day!',
+      items: [{ id: 'prod-custom-letter' }],
+    }),
+    false
+  );
+
+  // Rejects orders without uploaded UPI screenshot
+  assert.equal(
+    isRealPhysicalLetterOrder({
+      paymentMethod: 'DIRECT_QR',
+      paymentScreenshotUrl: '',
+      letterMessage: 'Wishing you endless warmth and happiness on your special day!',
+      items: [{ id: 'prod-custom-letter' }],
+    }),
+    false
+  );
+
+  // Rejects old demo product orders (e.g., kurtis / sunglasses)
+  assert.equal(
+    isRealPhysicalLetterOrder({
+      paymentMethod: 'DIRECT_QR',
+      paymentScreenshotUrl: validScreenshot,
+      letterMessage: 'Wishing you endless warmth and happiness on your special day!',
+      items: [{ id: 'prod-maroon-kurti' }],
+    }),
+    false
+  );
+
+  // Rejects orders missing a real letter message
+  assert.equal(
+    isRealPhysicalLetterOrder({
+      paymentMethod: 'DIRECT_QR',
+      paymentScreenshotUrl: validScreenshot,
+      letterMessage: 'Hi',
+      items: [{ id: 'prod-custom-letter' }],
+    }),
+    false
   );
 });

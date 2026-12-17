@@ -72,6 +72,22 @@ export function formatFileSizeLabel(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+export function isValidFirestoreDocId(id: string): boolean {
+  return /^[a-zA-Z0-9_-]{3,128}$/.test(id.trim());
+}
+
+export function isRealPhysicalLetterOrder(order: {
+  paymentMethod: PaymentMethod;
+  paymentScreenshotUrl: string;
+  letterMessage: string;
+  items: readonly { id: string }[];
+}): boolean {
+  if (order.paymentMethod !== 'DIRECT_QR') return false;
+  if (!isValidPaymentScreenshotUrl(order.paymentScreenshotUrl)) return false;
+  if (order.letterMessage.trim().length < 10) return false;
+  return order.items.some((item) => item.id === 'prod-custom-letter');
+}
+
 export interface OrderLineItem {
   id: string;
   title: string;

@@ -85,8 +85,8 @@ export function CustomLetterSection({
         </div>
 
         <article className="bg-[#FFFDF9] rounded-[24px] border border-[#D4AF37]/40 overflow-hidden shadow-[0_24px_54px_-30px_rgba(36,6,16,0.3)] grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          {/* Left Animated Process Video Showcase (3:4 matching story illustrations) */}
-          <div className="lg:col-span-5 relative aspect-[3/4] bg-[#FDF1F4] overflow-hidden">
+          {/* Left Animated Process Video Showcase (1:1 matching 6-stage Studio frames) */}
+          <div className="lg:col-span-6 relative aspect-square bg-[#240610] overflow-hidden">
             {!videoFailed ? (
               <>
                 <video
@@ -99,7 +99,7 @@ export function CustomLetterSection({
                   muted
                   playsInline
                   preload="auto"
-                  aria-label="How your Physical Letter order is received, printed, packed, shipped via India Post, and delivered"
+                  aria-label="6-step Physical Letter Studio journey: order received, print and prepare, pack and dispatch with India Post, secure delivery, live tracking, and delivered with love"
                   onError={() => setVideoFailed(true)}
                   onPlay={() => setIsVideoPaused(false)}
                   onPause={() => setIsVideoPaused(true)}
@@ -131,7 +131,7 @@ export function CustomLetterSection({
           </div>
 
           {/* Right Compact Purchase Panel */}
-          <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div className="space-y-4">
               <div className="flex items-baseline justify-between gap-3 pb-4 border-b border-[#E6D5C8]">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#8A1538]">

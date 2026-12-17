@@ -28,6 +28,7 @@ import {
   Settings,
   ShieldCheck,
   ShoppingBag,
+  Trash2,
   Truck,
   UserCheck,
   UserCircle2,
@@ -37,6 +38,10 @@ import { auth, googleProvider } from '../firebase';
 import {
   approveOrderAsAdmin,
   checkIsAdminUser,
+  clearAllAdminCollaborations,
+  clearAllAdminOrders,
+  deleteAdminCollaboration,
+  deleteAdminOrder,
   fetchAdminCollaborations,
   fetchAdminOrders,
   fetchCustomerTrackedOrders,
@@ -131,9 +136,8 @@ function CustomerTrackingTimelineCard({
             <span>Pending Admin Verification / Approval</span>
           </div>
           <p className="text-xs text-[#63454E] leading-relaxed">
-            {record.paymentMethod === 'DIRECT_QR'
-              ? 'Your UPI payment screenshot has been received and is awaiting Admin verification before packing & postal dispatch.'
-              : 'Your legacy letter order is queued for manual Admin approval.'}
+            Your UPI payment screenshot has been received and is awaiting Admin verification
+            before packing &amp; postal dispatch.
           </p>
         </div>
       ) : (
@@ -220,6 +224,7 @@ function AdminOrderCard({
   order,
   isBusy,
   onApprove,
+  onDelete,
   onInspectScreenshot,
   onOpenPrintLetter,
   onUpdateTracking,
@@ -227,6 +232,7 @@ function AdminOrderCard({
   order: OrderRecord;
   isBusy: boolean;
   onApprove: (order: OrderRecord) => Promise<void>;
+  onDelete: (orderId: string) => Promise<void>;
   onInspectScreenshot: (order: OrderRecord) => void;
   onOpenPrintLetter: (order: OrderRecord) => void;
   onUpdateTracking: (
@@ -242,6 +248,7 @@ function AdminOrderCard({
   const [courierDraft, setCourierDraft] = useState(order.courierTrackingId);
   const [noteDraft, setNoteDraft] = useState(order.trackingNote);
   const [savedToast, setSavedToast] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     setStageDraft(
@@ -287,12 +294,8 @@ function AdminOrderCard({
             </span>
             <span aria-hidden="true">·</span>
             <span className="font-semibold text-[#8A1538] inline-flex items-center gap-1">
-              {order.paymentMethod === 'DIRECT_QR' ? (
-                <QrCode className="w-3.5 h-3.5" />
-              ) : (
-                <Truck className="w-3.5 h-3.5" />
-              )}
-              {order.paymentMethod === 'DIRECT_QR' ? 'Direct QR' : 'COD'}
+              <QrCode className="w-3.5 h-3.5" />
+              Prepaid UPI QR
             </span>
             <span aria-hidden="true">·</span>
             <span
@@ -320,7 +323,7 @@ function AdminOrderCard({
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => onOpenPrintLetter(order)}
@@ -330,6 +333,40 @@ function AdminOrderCard({
             <Printer className="w-3.5 h-3.5 text-[#8A1538]" />
             <span>Print Letter &amp; Address</span>
           </button>
+
+          {!confirmDelete ? (
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => setConfirmDelete(true)}
+              aria-label={`Delete order ${order.orderId}`}
+              data-testid={`delete-order-btn-${order.orderId}`}
+              className="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-[#FDF0F3] border border-[#8A1538]/25 hover:border-[#8A1538] text-xs font-semibold text-[#8A1538] inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Delete</span>
+            </button>
+          ) : (
+            <div className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={() => void onDelete(order.orderId)}
+                data-testid={`confirm-delete-order-btn-${order.orderId}`}
+                className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[#8A1538] text-white text-[11px] font-semibold cursor-pointer"
+              >
+                {isBusy ? 'Deleting...' : 'Confirm'}
+              </button>
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={() => setConfirmDelete(false)}
+                className="min-h-[34px] px-2 py-1 rounded-lg border border-[#E6D5C8] bg-white text-[11px] font-semibold text-[#63454E] cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
 
           <p className="font-mono text-base font-bold text-[#8A1538] tabular-nums">
             {formatInr(order.totalAmount)}
@@ -423,9 +460,7 @@ function AdminOrderCard({
       {order.approvalStatus === 'PENDING_APPROVAL' ? (
         <div className="pt-2 border-t border-[#E6D5C8] flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-[#63454E]">
-            {order.paymentMethod === 'DIRECT_QR'
-              ? 'Verify UPI payment screenshot before packing & posting this letter.'
-              : 'Approve legacy order to move into postal dispatch preparation.'}
+            Verify UPI payment screenshot before packing &amp; posting this letter.
           </p>
           <button
             type="button"
@@ -537,11 +572,15 @@ function AdminCollaborationCard({
   collab,
   isBusy,
   onUpdateStatus,
+  onDelete,
 }: {
   collab: CollaborationRecord;
   isBusy: boolean;
   onUpdateStatus: (collabId: string, status: CollaborationStatus) => Promise<void>;
+  onDelete: (collabId: string) => Promise<void>;
 }) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
   return (
     <article
       data-testid={`admin-collab-card-${collab.collabId}`}
@@ -569,9 +608,45 @@ function AdminCollaborationCard({
           </p>
         </div>
 
-        <p className="font-mono text-base font-bold text-[#8A1538] tabular-nums">
-          {formatInr(collab.budgetInr)}
-        </p>
+        <div className="flex items-center gap-2.5">
+          {!confirmDelete ? (
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => setConfirmDelete(true)}
+              aria-label={`Delete collaboration ${collab.collabId}`}
+              data-testid={`delete-collab-btn-${collab.collabId}`}
+              className="min-h-[34px] px-2.5 py-1 rounded-xl bg-[#FDF0F3] border border-[#8A1538]/25 hover:border-[#8A1538] text-xs font-semibold text-[#8A1538] inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Delete</span>
+            </button>
+          ) : (
+            <div className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={() => void onDelete(collab.collabId)}
+                data-testid={`confirm-delete-collab-btn-${collab.collabId}`}
+                className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[#8A1538] text-white text-[11px] font-semibold cursor-pointer"
+              >
+                {isBusy ? 'Deleting...' : 'Confirm'}
+              </button>
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={() => setConfirmDelete(false)}
+                className="min-h-[34px] px-2 py-1 rounded-lg border border-[#E6D5C8] bg-white text-[11px] font-semibold text-[#63454E] cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+
+          <p className="font-mono text-base font-bold text-[#8A1538] tabular-nums">
+            {formatInr(collab.budgetInr)}
+          </p>
+        </div>
       </div>
 
       <p className="p-3 rounded-xl bg-[#FAF4ED] border border-[#E6D5C8] text-xs text-[#63454E] leading-relaxed">
@@ -649,6 +724,10 @@ export function ProfileModal({
   const [dashboardError, setDashboardError] = useState<string | null>(null);
   const [busyOrderId, setBusyOrderId] = useState<string | null>(null);
   const [busyCollabId, setBusyCollabId] = useState<string | null>(null);
+  const [clearingOrders, setClearingOrders] = useState(false);
+  const [confirmClearOrders, setConfirmClearOrders] = useState(false);
+  const [clearingCollabs, setClearingCollabs] = useState(false);
+  const [confirmClearCollabs, setConfirmClearCollabs] = useState(false);
   const [copiedUid, setCopiedUid] = useState(false);
   const [inspectedOrder, setInspectedOrder] = useState<OrderRecord | null>(null);
   const [printOrder, setPrintOrder] = useState<OrderRecord | null>(null);
@@ -926,6 +1005,60 @@ export function ProfileModal({
       setDashboardError(`Failed to update status for ${collabId}.`);
     } finally {
       setBusyCollabId(null);
+    }
+  };
+
+  const handleDeleteOrder = async (orderId: string) => {
+    setBusyOrderId(orderId);
+    setDashboardError(null);
+    try {
+      await deleteAdminOrder(orderId);
+      setOrders((prev) => prev.filter((o) => o.orderId !== orderId));
+    } catch {
+      setDashboardError(`Failed to delete order ${orderId}.`);
+    } finally {
+      setBusyOrderId(null);
+    }
+  };
+
+  const handleClearAllOrders = async () => {
+    setClearingOrders(true);
+    setDashboardError(null);
+    try {
+      await clearAllAdminOrders(orders.map((o) => o.orderId));
+      setOrders([]);
+      setConfirmClearOrders(false);
+    } catch {
+      setDashboardError('Failed to clear all orders from Firestore.');
+    } finally {
+      setClearingOrders(false);
+    }
+  };
+
+  const handleDeleteCollab = async (collabId: string) => {
+    setBusyCollabId(collabId);
+    setDashboardError(null);
+    try {
+      await deleteAdminCollaboration(collabId);
+      setCollabs((prev) => prev.filter((c) => c.collabId !== collabId));
+    } catch {
+      setDashboardError(`Failed to delete collaboration ${collabId}.`);
+    } finally {
+      setBusyCollabId(null);
+    }
+  };
+
+  const handleClearAllCollabs = async () => {
+    setClearingCollabs(true);
+    setDashboardError(null);
+    try {
+      await clearAllAdminCollaborations(collabs.map((c) => c.collabId));
+      setCollabs([]);
+      setConfirmClearCollabs(false);
+    } catch {
+      setDashboardError('Failed to clear all collaborations from Firestore.');
+    } finally {
+      setClearingCollabs(false);
     }
   };
 
@@ -1667,16 +1800,54 @@ export function ProfileModal({
                   data-testid="admin-section-orders"
                   className="p-4 sm:p-5 rounded-3xl bg-[#FFFDF9] border border-[#E6D5C8] space-y-4"
                 >
-                  <div className="flex items-center gap-2">
-                    <Package className="w-4 h-4 text-[#8A1538]" />
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8A1538]">
-                        Section 1
-                      </p>
-                      <h3 className="font-display text-lg font-semibold text-[#220A12]">
-                        Physical Letter Store &amp; Orders
-                      </h3>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <Package className="w-4 h-4 text-[#8A1538]" />
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8A1538]">
+                          Section 1
+                        </p>
+                        <h3 className="font-display text-lg font-semibold text-[#220A12]">
+                          Physical Letter Store &amp; Orders
+                        </h3>
+                      </div>
                     </div>
+
+                    {orders.length > 0 && (
+                      !confirmClearOrders ? (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmClearOrders(true)}
+                          data-testid="clear-all-orders-btn"
+                          className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#FDF0F3] border border-[#8A1538]/30 hover:border-[#8A1538] text-xs font-semibold text-[#8A1538] inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Clear Orders</span>
+                        </button>
+                      ) : (
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={clearingOrders}
+                            onClick={() => void handleClearAllOrders()}
+                            data-testid="confirm-clear-all-orders-btn"
+                            className="min-h-[34px] px-3 py-1.5 rounded-xl bg-[#8A1538] text-white text-xs font-semibold cursor-pointer"
+                          >
+                            {clearingOrders
+                              ? 'Clearing...'
+                              : `Delete all ${orders.length}`}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={clearingOrders}
+                            onClick={() => setConfirmClearOrders(false)}
+                            className="min-h-[34px] px-3 py-1.5 rounded-xl border border-[#E6D5C8] bg-white text-xs font-semibold text-[#63454E] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      )
+                    )}
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -1734,12 +1905,16 @@ export function ProfileModal({
                       Loading Physical Letter orders...
                     </div>
                   ) : filteredOrders.length === 0 ? (
-                    <div className="p-6 rounded-2xl bg-white border border-[#E6D5C8] text-center space-y-1">
+                    <div
+                      data-testid="admin-orders-empty"
+                      className="p-6 rounded-2xl bg-white border border-[#E6D5C8] text-center space-y-1"
+                    >
                       <p className="text-sm font-semibold text-[#220A12]">
-                        No orders in this filter
+                        No live orders yet
                       </p>
                       <p className="text-xs text-[#63454E]">
-                        UPI QR Physical Letter orders will appear here once submitted.
+                        Real prepaid UPI Physical Letter orders with uploaded payment
+                        screenshots and letters will appear here automatically.
                       </p>
                     </div>
                   ) : (
@@ -1750,6 +1925,7 @@ export function ProfileModal({
                           order={order}
                           isBusy={busyOrderId === order.orderId}
                           onApprove={handleApproveOrder}
+                          onDelete={handleDeleteOrder}
                           onInspectScreenshot={setInspectedOrder}
                           onOpenPrintLetter={setPrintOrder}
                           onUpdateTracking={handleUpdateTracking}
@@ -1765,16 +1941,54 @@ export function ProfileModal({
                   data-testid="admin-section-collaborators"
                   className="p-4 sm:p-5 rounded-3xl bg-[#FFFDF9] border border-[#E6D5C8] space-y-4"
                 >
-                  <div className="flex items-center gap-2">
-                    <Briefcase className="w-4 h-4 text-[#8A1538]" />
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8A1538]">
-                        Section 2
-                      </p>
-                      <h3 className="font-display text-lg font-semibold text-[#220A12]">
-                        Collaborators (&ldquo;Work With Me&rdquo;)
-                      </h3>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <Briefcase className="w-4 h-4 text-[#8A1538]" />
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8A1538]">
+                          Section 2
+                        </p>
+                        <h3 className="font-display text-lg font-semibold text-[#220A12]">
+                          Collaborators (&ldquo;Work With Me&rdquo;)
+                        </h3>
+                      </div>
                     </div>
+
+                    {collabs.length > 0 && (
+                      !confirmClearCollabs ? (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmClearCollabs(true)}
+                          data-testid="clear-all-collabs-btn"
+                          className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#FDF0F3] border border-[#8A1538]/30 hover:border-[#8A1538] text-xs font-semibold text-[#8A1538] inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Clear Collaborations</span>
+                        </button>
+                      ) : (
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={clearingCollabs}
+                            onClick={() => void handleClearAllCollabs()}
+                            data-testid="confirm-clear-all-collabs-btn"
+                            className="min-h-[34px] px-3 py-1.5 rounded-xl bg-[#8A1538] text-white text-xs font-semibold cursor-pointer"
+                          >
+                            {clearingCollabs
+                              ? 'Clearing...'
+                              : `Delete all ${collabs.length}`}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={clearingCollabs}
+                            onClick={() => setConfirmClearCollabs(false)}
+                            className="min-h-[34px] px-3 py-1.5 rounded-xl border border-[#E6D5C8] bg-white text-xs font-semibold text-[#63454E] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      )
+                    )}
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -1809,7 +2023,10 @@ export function ProfileModal({
                       Loading collaborator deal requests...
                     </div>
                   ) : collabs.length === 0 ? (
-                    <div className="p-6 rounded-2xl bg-white border border-[#E6D5C8] text-center space-y-1">
+                    <div
+                      data-testid="admin-collabs-empty"
+                      className="p-6 rounded-2xl bg-white border border-[#E6D5C8] text-center space-y-1"
+                    >
                       <p className="text-sm font-semibold text-[#220A12]">
                         No collaborator deal inquiries yet
                       </p>
@@ -1825,6 +2042,7 @@ export function ProfileModal({
                           collab={collab}
                           isBusy={busyCollabId === collab.collabId}
                           onUpdateStatus={handleUpdateCollabStatus}
+                          onDelete={handleDeleteCollab}
                         />
                       ))}
                     </div>
@@ -1974,8 +2192,7 @@ export function ProfileModal({
                       })}
                     </p>
                     <p>
-                      {printOrder.paymentMethod === 'COD' ? 'Legacy COD' : 'Prepaid UPI QR'} ·{' '}
-                      {formatInr(printOrder.totalAmount)}
+                      Prepaid UPI QR · {formatInr(printOrder.totalAmount)}
                     </p>
                   </div>
                 </div>

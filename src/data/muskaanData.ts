@@ -167,7 +167,7 @@ export const CUSTOM_LETTER_PRODUCT: StoreProduct = {
   priceInr: 299,
   kind: 'own',
   brandLabel: 'Handwritten & Mailed Across India',
-  imageUrl: '/src/assets/images/pookie_letter_edition_1797497226021.jpg',
+  imageUrl: '/assets/letter_journey_poster.jpg',
 };
 
 export const AUDIENCE_BREAKDOWN = {

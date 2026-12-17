@@ -1,5 +1,6 @@
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -32,6 +33,8 @@ import {
   getApprovedPaymentStatus,
   getFirstNameSafe,
   getInitialOrderStatuses,
+  isRealPhysicalLetterOrder,
+  isValidFirestoreDocId,
   mergeUniqueOrderIds,
   normalizeEmailLookupKey,
   normalizePhoneLookupKey,
@@ -308,17 +311,20 @@ export async function fetchAdminOrders(): Promise<OrderRecord[]> {
     const q = query(
       collection(db, path),
       orderBy('createdAt', 'desc'),
-      limit(50)
+      limit(100)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map((docSnap) => {
+    const validOrders: OrderRecord[] = [];
+    const legacyInvalidDocIds: string[] = [];
+
+    for (const docSnap of snapshot.docs) {
       const data = docSnap.data();
       const fallbackName = String(data.customerName ?? '');
       const fallbackPhone = String(data.customerPhone ?? '');
       const fallbackEmail = String(data.customerEmail ?? '');
       const fallbackDelivery = String(data.deliveryAddress ?? '');
 
-      return {
+      const mapped: OrderRecord = {
         orderId: String(data.orderId ?? docSnap.id),
         customerName: fallbackName,
         customerPhone: fallbackPhone,
@@ -362,9 +368,60 @@ export async function fetchAdminOrders(): Promise<OrderRecord[]> {
         createdAtMs: timestampToMs(data.createdAt),
         updatedAtMs: timestampToMs(data.updatedAt),
       };
-    });
+
+      if (isRealPhysicalLetterOrder(mapped)) {
+        validOrders.push(mapped);
+      } else if (isValidFirestoreDocId(docSnap.id)) {
+        legacyInvalidDocIds.push(docSnap.id);
+      }
+    }
+
+    if (legacyInvalidDocIds.length > 0) {
+      try {
+        await clearAllAdminOrders(legacyInvalidDocIds);
+      } catch {
+        // Legacy items remain hidden even if cleanup permissions differ
+      }
+    }
+
+    return validOrders;
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function deleteAdminOrder(orderId: string): Promise<void> {
+  const cleanId = orderId.trim();
+  if (!isValidFirestoreDocId(cleanId)) return;
+  const path = `orders/${cleanId}`;
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'orders', cleanId));
+  batch.delete(doc(db, 'order_tracking', cleanId));
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function clearAllAdminOrders(
+  orderIds: readonly string[]
+): Promise<void> {
+  const validIds = orderIds.filter(isValidFirestoreDocId);
+  if (validIds.length === 0) return;
+
+  for (let i = 0; i < validIds.length; i += 200) {
+    const chunk = validIds.slice(i, i + 200);
+    const batch = writeBatch(db);
+    for (const id of chunk) {
+      batch.delete(doc(db, 'orders', id));
+      batch.delete(doc(db, 'order_tracking', id));
+    }
+    try {
+      await batch.commit();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, 'orders');
+    }
   }
 }
 
@@ -603,6 +660,37 @@ export async function updateCollaborationStatusAsAdmin(
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteAdminCollaboration(collabId: string): Promise<void> {
+  const cleanId = collabId.trim();
+  if (!isValidFirestoreDocId(cleanId)) return;
+  const path = `collaborations/${cleanId}`;
+  try {
+    await deleteDoc(doc(db, 'collaborations', cleanId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function clearAllAdminCollaborations(
+  collabIds: readonly string[]
+): Promise<void> {
+  const validIds = collabIds.filter(isValidFirestoreDocId);
+  if (validIds.length === 0) return;
+
+  for (let i = 0; i < validIds.length; i += 400) {
+    const chunk = validIds.slice(i, i + 400);
+    const batch = writeBatch(db);
+    for (const id of chunk) {
+      batch.delete(doc(db, 'collaborations', id));
+    }
+    try {
+      await batch.commit();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, 'collaborations');
+    }
   }
 }
 
