@@ -1,0 +1,542 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all reads and writes unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 3
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidHashId(id) {
+      return id is string
+        && id.size() == 64
+        && id.matches('^[a-f0-9]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.uid == 'ySdaif3YPEOoxet2c9LjzFv54ST2'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        || (
+          request.auth.token.email == 'priyanshu3472@gmail.com'
+          && request.auth.token.email_verified == true
+        )
+      );
+    }
+
+    function isValidOrderItem(item) {
+      return item is map
+        && item.keys().hasAll(['id', 'title', 'priceInr', 'quantity'])
+        && item.keys().hasOnly(['id', 'title', 'priceInr', 'quantity'])
+        && item.id is string
+        && item.id.size() >= 1
+        && item.id.size() <= 80
+        && item.title is string
+        && item.title.size() >= 1
+        && item.title.size() <= 120
+        && item.priceInr is number
+        && item.priceInr > 0
+        && item.priceInr <= 1000000
+        && item.quantity is int
+        && item.quantity >= 1
+        && item.quantity <= 50;
+    }
+
+    function isValidScreenshotMeta(meta, isRequired) {
+      return meta is map
+        && meta.keys().hasAll(['fileName', 'mimeType', 'sizeBytes'])
+        && meta.keys().hasOnly(['fileName', 'mimeType', 'sizeBytes'])
+        && meta.fileName is string
+        && meta.fileName.size() <= 160
+        && meta.mimeType is string
+        && meta.mimeType.size() <= 60
+        && meta.sizeBytes is int
+        && (
+          (isRequired
+            && meta.fileName.size() >= 1
+            && meta.mimeType in ['image/jpeg', 'image/png', 'image/webp']
+            && meta.sizeBytes >= 1
+            && meta.sizeBytes <= 10485760)
+          || (!isRequired
+            && meta.fileName == ''
+            && meta.mimeType == ''
+            && meta.sizeBytes == 0)
+        );
+    }
+
+    function isValidScreenshotUrl(url, isRequired) {
+      return url is string
+        && url.size() <= 450000
+        && (
+          (isRequired
+            && url.size() >= 30
+            && (
+              url.matches('^data:image/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$')
+              || url.matches('^https://[^\\s]+$')
+            ))
+          || (!isRequired && url == '')
+        );
+    }
+
+    function isValidCustomLetterFields(data) {
+      return data.letterMessage is string
+        && data.letterMessage.size() >= 10
+        && data.letterMessage.size() <= 3000
+        && data.senderName is string
+        && data.senderName.size() >= 2
+        && data.senderName.size() <= 100
+        && data.senderPhone is string
+        && data.senderPhone.size() >= 10
+        && data.senderPhone.size() <= 24
+        && data.senderEmail is string
+        && data.senderEmail.size() <= 120
+        && data.senderAddress is string
+        && data.senderAddress.size() >= 6
+        && data.senderAddress.size() <= 400
+        && data.receiverName is string
+        && data.receiverName.size() >= 2
+        && data.receiverName.size() <= 100
+        && data.receiverPhone is string
+        && data.receiverPhone.size() >= 10
+        && data.receiverPhone.size() <= 24
+        && data.receiverAddress is string
+        && data.receiverAddress.size() >= 6
+        && data.receiverAddress.size() <= 400;
+    }
+
+    function isValidOrderFields(data, orderId) {
+      return data.keys().hasAll([
+          'orderId',
+          'customerName',
+          'customerPhone',
+          'customerEmail',
+          'deliveryAddress',
+          'items',
+          'totalAmount',
+          'paymentMethod',
+          'paymentStatus',
+          'approvalStatus',
+          'trackingStage',
+          'courierTrackingId',
+          'trackingNote',
+          'utrOrNote',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId',
+          'customerName',
+          'customerPhone',
+          'customerEmail',
+          'deliveryAddress',
+          'letterMessage',
+          'senderName',
+          'senderPhone',
+          'senderEmail',
+          'senderAddress',
+          'receiverName',
+          'receiverPhone',
+          'receiverAddress',
+          'items',
+          'totalAmount',
+          'paymentMethod',
+          'paymentStatus',
+          'approvalStatus',
+          'trackingStage',
+          'courierTrackingId',
+          'trackingNote',
+          'utrOrNote',
+          'paymentScreenshotUrl',
+          'paymentScreenshotMeta',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.orderId is string
+        && data.orderId == orderId
+        && data.customerName is string
+        && data.customerName.size() >= 2
+        && data.customerName.size() <= 100
+        && data.customerPhone is string
+        && data.customerPhone.size() >= 10
+        && data.customerPhone.size() <= 24
+        && data.customerEmail is string
+        && data.customerEmail.size() <= 120
+        && data.deliveryAddress is string
+        && data.deliveryAddress.size() >= 6
+        && data.deliveryAddress.size() <= 400
+        && data.items is list
+        && data.items.size() >= 1
+        && data.items.size() <= 30
+        && isValidOrderItem(data.items[0])
+        && data.totalAmount is number
+        && data.totalAmount > 0
+        && data.totalAmount <= 5000000
+        && data.paymentMethod in ['COD', 'DIRECT_QR']
+        && data.paymentStatus in [
+          'COD_PENDING',
+          'AWAITING_MANUAL_VERIFICATION',
+          'COD_CONFIRMED',
+          'PAID_VERIFIED'
+        ]
+        && data.approvalStatus in ['PENDING_APPROVAL', 'APPROVED']
+        && data.trackingStage in [
+          'Pending Admin Approval',
+          'Order Approved — Preparing Dispatch',
+          'Packed',
+          'Shipped',
+          'Out for Delivery',
+          'Delivered'
+        ]
+        && data.courierTrackingId is string
+        && data.courierTrackingId.size() <= 100
+        && data.trackingNote is string
+        && data.trackingNote.size() <= 300
+        && data.utrOrNote is string
+        && data.utrOrNote.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidNewOrder(data, orderId) {
+      return isValidOrderFields(data, orderId)
+        && data.keys().hasAll([
+          'letterMessage',
+          'senderName',
+          'senderPhone',
+          'senderEmail',
+          'senderAddress',
+          'receiverName',
+          'receiverPhone',
+          'receiverAddress',
+          'paymentScreenshotUrl',
+          'paymentScreenshotMeta'
+        ])
+        && isValidCustomLetterFields(data)
+        && isValidScreenshotUrl(data.paymentScreenshotUrl, data.paymentMethod == 'DIRECT_QR')
+        && isValidScreenshotMeta(data.paymentScreenshotMeta, data.paymentMethod == 'DIRECT_QR')
+        && data.createdAt == request.time
+        && data.approvalStatus == 'PENDING_APPROVAL'
+        && data.trackingStage == 'Pending Admin Approval'
+        && data.courierTrackingId == ''
+        && data.trackingNote == ''
+        && (
+          (data.paymentMethod == 'COD' && data.paymentStatus == 'COD_PENDING')
+          || (data.paymentMethod == 'DIRECT_QR' && data.paymentStatus == 'AWAITING_MANUAL_VERIFICATION')
+        );
+    }
+
+    function isValidTrackingFields(data, trackingId) {
+      return data.keys().hasAll([
+          'orderId',
+          'customerFirstName',
+          'itemCount',
+          'itemSummary',
+          'totalAmount',
+          'paymentMethod',
+          'paymentStatus',
+          'approvalStatus',
+          'trackingStage',
+          'courierTrackingId',
+          'trackingNote',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId',
+          'customerFirstName',
+          'itemCount',
+          'itemSummary',
+          'totalAmount',
+          'paymentMethod',
+          'paymentStatus',
+          'approvalStatus',
+          'trackingStage',
+          'courierTrackingId',
+          'trackingNote',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.orderId is string
+        && data.orderId == trackingId
+        && data.customerFirstName is string
+        && data.customerFirstName.size() >= 1
+        && data.customerFirstName.size() <= 40
+        && data.itemCount is int
+        && data.itemCount >= 1
+        && data.itemCount <= 500
+        && data.itemSummary is string
+        && data.itemSummary.size() >= 1
+        && data.itemSummary.size() <= 180
+        && data.totalAmount is number
+        && data.totalAmount > 0
+        && data.totalAmount <= 5000000
+        && data.paymentMethod in ['COD', 'DIRECT_QR']
+        && data.paymentStatus in [
+          'COD_PENDING',
+          'AWAITING_MANUAL_VERIFICATION',
+          'COD_CONFIRMED',
+          'PAID_VERIFIED'
+        ]
+        && data.approvalStatus in ['PENDING_APPROVAL', 'APPROVED']
+        && data.trackingStage in [
+          'Pending Admin Approval',
+          'Order Approved — Preparing Dispatch',
+          'Packed',
+          'Shipped',
+          'Out for Delivery',
+          'Delivered'
+        ]
+        && data.courierTrackingId is string
+        && data.courierTrackingId.size() <= 100
+        && data.trackingNote is string
+        && data.trackingNote.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidNewTracking(data, trackingId) {
+      return isValidTrackingFields(data, trackingId)
+        && data.createdAt == request.time
+        && data.approvalStatus == 'PENDING_APPROVAL'
+        && data.trackingStage == 'Pending Admin Approval'
+        && data.courierTrackingId == ''
+        && data.trackingNote == ''
+        && (
+          (data.paymentMethod == 'COD' && data.paymentStatus == 'COD_PENDING')
+          || (data.paymentMethod == 'DIRECT_QR' && data.paymentStatus == 'AWAITING_MANUAL_VERIFICATION')
+        );
+    }
+
+    function isValidTrackingLookup(data) {
+      return data.keys().hasAll(['latestOrderId', 'updatedAt'])
+        && data.keys().hasOnly(['latestOrderId', 'updatedAt'])
+        && isValidId(data.latestOrderId)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCollaborationFields(data, collabId) {
+      return data.keys().hasAll([
+          'collabId',
+          'brandName',
+          'contactInfo',
+          'dealType',
+          'timeline',
+          'budgetInr',
+          'notes',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'collabId',
+          'brandName',
+          'contactInfo',
+          'dealType',
+          'timeline',
+          'budgetInr',
+          'notes',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.collabId is string
+        && data.collabId == collabId
+        && data.brandName is string
+        && data.brandName.size() >= 2
+        && data.brandName.size() <= 120
+        && data.contactInfo is string
+        && data.contactInfo.size() >= 4
+        && data.contactInfo.size() <= 160
+        && data.dealType is string
+        && data.dealType.size() >= 2
+        && data.dealType.size() <= 80
+        && data.timeline is string
+        && data.timeline.size() >= 2
+        && data.timeline.size() <= 100
+        && data.budgetInr is int
+        && data.budgetInr >= 5000
+        && data.budgetInr <= 500000
+        && data.notes is string
+        && data.notes.size() >= 5
+        && data.notes.size() <= 1500
+        && data.status in ['NEW', 'IN_REVIEW', 'ACCEPTED', 'DECLINED']
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // 1. Admin Orders Ledger (PII strictly restricted to verified Admins)
+    match /orders/{orderId} {
+      allow get, list: if isAdmin();
+
+      allow create: if isValidId(orderId)
+        && isValidNewOrder(incoming(), orderId);
+
+      allow update: if isAdmin()
+        && isValidId(orderId)
+        && isValidOrderFields(incoming(), orderId)
+        && incoming().orderId == existing().orderId
+        && incoming().createdAt == existing().createdAt
+        && incoming().customerName == existing().customerName
+        && incoming().customerPhone == existing().customerPhone
+        && incoming().customerEmail == existing().customerEmail
+        && incoming().deliveryAddress == existing().deliveryAddress
+        && incoming().items == existing().items
+        && incoming().totalAmount == existing().totalAmount
+        && incoming().paymentMethod == existing().paymentMethod
+        && incoming().utrOrNote == existing().utrOrNote
+        && (!('paymentScreenshotUrl' in existing()) || incoming().paymentScreenshotUrl == existing().paymentScreenshotUrl)
+        && (!('paymentScreenshotMeta' in existing()) || incoming().paymentScreenshotMeta == existing().paymentScreenshotMeta)
+        && (!('letterMessage' in existing()) || incoming().letterMessage == existing().letterMessage)
+        && (!('senderName' in existing()) || incoming().senderName == existing().senderName)
+        && (!('receiverName' in existing()) || incoming().receiverName == existing().receiverName)
+        && (
+          // Action A: Approve Pending Order
+          (existing().approvalStatus == 'PENDING_APPROVAL'
+            && incoming().approvalStatus == 'APPROVED'
+            && incoming().trackingStage == 'Order Approved — Preparing Dispatch'
+            && (
+              (existing().paymentMethod == 'COD' && incoming().paymentStatus == 'COD_CONFIRMED')
+              || (existing().paymentMethod == 'DIRECT_QR' && incoming().paymentStatus == 'PAID_VERIFIED')
+            )
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'approvalStatus',
+              'paymentStatus',
+              'trackingStage',
+              'updatedAt'
+            ]))
+          ||
+          // Action B: Update Live Tracking on Already Approved Order
+          (existing().approvalStatus == 'APPROVED'
+            && incoming().approvalStatus == 'APPROVED'
+            && incoming().paymentStatus == existing().paymentStatus
+            && incoming().trackingStage != 'Pending Admin Approval'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'trackingStage',
+              'courierTrackingId',
+              'trackingNote',
+              'updatedAt'
+            ]))
+        );
+
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // 2. PII-Isolated Order Tracking Status (lookup by exact Order ID only)
+    match /order_tracking/{trackingId} {
+      allow get: if isValidId(trackingId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(trackingId)
+        && isValidNewTracking(incoming(), trackingId)
+        && existsAfter(/databases/$(database)/documents/orders/$(trackingId))
+        && getAfter(/databases/$(database)/documents/orders/$(trackingId)).data.createdAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(trackingId)
+        && isValidTrackingFields(incoming(), trackingId)
+        && incoming().orderId == existing().orderId
+        && incoming().createdAt == existing().createdAt
+        && incoming().customerFirstName == existing().customerFirstName
+        && incoming().itemCount == existing().itemCount
+        && incoming().itemSummary == existing().itemSummary
+        && incoming().totalAmount == existing().totalAmount
+        && incoming().paymentMethod == existing().paymentMethod
+        && (
+          (existing().approvalStatus == 'PENDING_APPROVAL'
+            && incoming().approvalStatus == 'APPROVED'
+            && incoming().trackingStage == 'Order Approved — Preparing Dispatch'
+            && (
+              (existing().paymentMethod == 'COD' && incoming().paymentStatus == 'COD_CONFIRMED')
+              || (existing().paymentMethod == 'DIRECT_QR' && incoming().paymentStatus == 'PAID_VERIFIED')
+            )
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'approvalStatus',
+              'paymentStatus',
+              'trackingStage',
+              'updatedAt'
+            ]))
+          ||
+          (existing().approvalStatus == 'APPROVED'
+            && incoming().approvalStatus == 'APPROVED'
+            && incoming().paymentStatus == existing().paymentStatus
+            && incoming().trackingStage != 'Pending Admin Approval'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'trackingStage',
+              'courierTrackingId',
+              'trackingNote',
+              'updatedAt'
+            ]))
+        );
+
+      allow delete: if isAdmin() && isValidId(trackingId);
+    }
+
+    // 3. SHA-256 Hash-Keyed Phone/Email Lookup (zero PII, atomic with /orders create)
+    match /tracking_lookups/{lookupId} {
+      allow get: if isValidHashId(lookupId);
+      allow list: if false;
+
+      allow create, update: if isValidHashId(lookupId)
+        && isValidTrackingLookup(incoming())
+        && existsAfter(/databases/$(database)/documents/orders/$(incoming().latestOrderId))
+        && getAfter(/databases/$(database)/documents/orders/$(incoming().latestOrderId)).data.createdAt == request.time;
+
+      allow delete: if isAdmin() && isValidHashId(lookupId);
+    }
+
+    // 4. Collaborator Work With Me Deals (₹5,000 min budget, Admin-only read & status updates)
+    match /collaborations/{collabId} {
+      allow get, list: if isAdmin();
+
+      allow create: if isValidId(collabId)
+        && isValidCollaborationFields(incoming(), collabId)
+        && incoming().status == 'NEW'
+        && incoming().createdAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(collabId)
+        && isValidCollaborationFields(incoming(), collabId)
+        && incoming().collabId == existing().collabId
+        && incoming().createdAt == existing().createdAt
+        && incoming().brandName == existing().brandName
+        && incoming().contactInfo == existing().contactInfo
+        && incoming().dealType == existing().dealType
+        && incoming().timeline == existing().timeline
+        && incoming().budgetInr == existing().budgetInr
+        && incoming().notes == existing().notes
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(collabId);
+    }
+
+    // 5. Protected Admin Allowlist
+    match /admins/{adminId} {
+      allow get: if isSignedIn()
+        && isValidId(adminId)
+        && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+  }
+}

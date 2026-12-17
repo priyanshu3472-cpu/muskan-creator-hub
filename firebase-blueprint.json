@@ -1,0 +1,382 @@
+{
+  "entities": {
+    "Order": {
+      "title": "Order",
+      "description": "Custom Letter (कस्टम चिट्ठी) customer order submitted via COD or Direct Admin UPI QR Scanner, with sender/receiver details and letter message restricted strictly to verified Admin users.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 24
+        },
+        "customerEmail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 400
+        },
+        "letterMessage": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 3000
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "senderPhone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 24
+        },
+        "senderEmail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "senderAddress": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 400
+        },
+        "receiverName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "receiverPhone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 24
+        },
+        "receiverAddress": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 400
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of purchased products (Custom Letter)."
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["COD", "DIRECT_QR"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": [
+            "COD_PENDING",
+            "AWAITING_MANUAL_VERIFICATION",
+            "COD_CONFIRMED",
+            "PAID_VERIFIED"
+          ]
+        },
+        "approvalStatus": {
+          "type": "string",
+          "enum": ["PENDING_APPROVAL", "APPROVED"]
+        },
+        "trackingStage": {
+          "type": "string",
+          "enum": [
+            "Pending Admin Approval",
+            "Order Approved — Preparing Dispatch",
+            "Packed",
+            "Shipped",
+            "Out for Delivery",
+            "Delivered"
+          ]
+        },
+        "courierTrackingId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "trackingNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "utrOrNote": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "paymentScreenshotUrl": {
+          "type": "string",
+          "maxLength": 450000
+        },
+        "paymentScreenshotMeta": {
+          "type": "object",
+          "properties": {
+            "fileName": { "type": "string", "maxLength": 160 },
+            "mimeType": { "type": "string", "maxLength": 60 },
+            "sizeBytes": { "type": "number" }
+          },
+          "required": ["fileName", "mimeType", "sizeBytes"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "customerName",
+        "customerPhone",
+        "customerEmail",
+        "deliveryAddress",
+        "letterMessage",
+        "senderName",
+        "senderPhone",
+        "senderEmail",
+        "senderAddress",
+        "receiverName",
+        "receiverPhone",
+        "receiverAddress",
+        "items",
+        "totalAmount",
+        "paymentMethod",
+        "paymentStatus",
+        "approvalStatus",
+        "trackingStage",
+        "courierTrackingId",
+        "trackingNote",
+        "utrOrNote",
+        "paymentScreenshotUrl",
+        "paymentScreenshotMeta",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "PII-isolated public status projection synced atomically with Order so customers can track status by Order ID without exposing sender/receiver addresses or letter text.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerFirstName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "itemCount": {
+          "type": "number"
+        },
+        "itemSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["COD", "DIRECT_QR"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": [
+            "COD_PENDING",
+            "AWAITING_MANUAL_VERIFICATION",
+            "COD_CONFIRMED",
+            "PAID_VERIFIED"
+          ]
+        },
+        "approvalStatus": {
+          "type": "string",
+          "enum": ["PENDING_APPROVAL", "APPROVED"]
+        },
+        "trackingStage": {
+          "type": "string",
+          "enum": [
+            "Pending Admin Approval",
+            "Order Approved — Preparing Dispatch",
+            "Packed",
+            "Shipped",
+            "Out for Delivery",
+            "Delivered"
+          ]
+        },
+        "courierTrackingId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "trackingNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "customerFirstName",
+        "itemCount",
+        "itemSummary",
+        "totalAmount",
+        "paymentMethod",
+        "paymentStatus",
+        "approvalStatus",
+        "trackingStage",
+        "courierTrackingId",
+        "trackingNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrackingLookup": {
+      "title": "TrackingLookup",
+      "description": "SHA-256 keyed lookup pointer mapping a normalized phone or email hash to the latest Order ID without storing raw PII.",
+      "type": "object",
+      "properties": {
+        "latestOrderId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["latestOrderId", "updatedAt"]
+    },
+    "Collaboration": {
+      "title": "Collaboration",
+      "description": "Collaborator Work With Me deal submission stored in Firestore with minimum ₹5,000 budget validation and admin-only read/status management.",
+      "type": "object",
+      "properties": {
+        "collabId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "brandName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "contactInfo": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 160
+        },
+        "dealType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "timeline": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "budgetInr": {
+          "type": "number",
+          "minimum": 5000,
+          "maximum": 500000
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["NEW", "IN_REVIEW", "ACCEPTED", "DECLINED"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "collabId",
+        "brandName",
+        "contactInfo",
+        "dealType",
+        "timeline",
+        "budgetInr",
+        "notes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin UID allowlist document.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Custom Letter orders containing sender/receiver PII and letter message; public create locked to PENDING_APPROVAL and admin-only read/update/delete."
+    },
+    "/order_tracking/{trackingId}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Non-PII order status projection synced atomically with /orders/{orderId}."
+    },
+    "/tracking_lookups/{lookupId}": {
+      "schema": { "$ref": "#/entities/TrackingLookup" },
+      "description": "64-hex SHA-256 hashed phone/email pointer to latestOrderId."
+    },
+    "/collaborations/{collabId}": {
+      "schema": { "$ref": "#/entities/Collaboration" },
+      "description": "Work With Me collaborator deal requests (₹5,000 min budget); public create locked to NEW status and admin-only read/update/delete."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Protected admin registry documents checked by isAdmin()."
+    }
+  }
+}

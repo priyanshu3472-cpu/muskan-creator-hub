@@ -8,22 +8,24 @@
 
 @layer base {
   :root {
-    --bg-blush: #FFF5F7;
-    --bg-blush-deep: #FCE7EB;
-    --surface-white: #FFFFFF;
-    --accent: #D83A56;
-    --accent-hover: #BF2D48;
-    --accent-soft: #FCE7EB;
-    --text-primary: #1F1A1C;
-    --text-muted: #66575D;
-    --border-blush: #F3D5DC;
+    --bg-ivory: #FAF4ED;
+    --surface-cream: #FFFDF9;
+    --velvet-deep: #240610;
+    --velvet-royal: #3A0C1D;
+    --ruby-accent: #8A1538;
+    --ruby-hover: #6E0F2C;
+    --gold-rich: #D4AF37;
+    --gold-soft: #E8CA6E;
+    --text-primary: #220A12;
+    --text-muted: #63454E;
+    --border-warm: #E6D5C8;
   }
 
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
     color: var(--text-primary);
-    background-color: var(--bg-blush);
+    background-color: var(--bg-ivory);
   }
 
   h1,
@@ -37,5 +39,32 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #printable-letter-sheet,
+  #printable-letter-sheet * {
+    visibility: visible !important;
+  }
+
+  #printable-letter-sheet {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 24px;
+    background: #ffffff;
+    border: none;
+    box-shadow: none;
   }
 }

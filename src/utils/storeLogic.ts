@@ -1,5 +1,8 @@
 import {
+  CUSTOM_LETTER_PRODUCT,
   DEFAULT_HUB_STATE,
+  MAX_COLLAB_BUDGET_INR,
+  MIN_COLLAB_BUDGET_INR,
   type AudienceMetric,
   type CollaborationType,
   type CreatorHubState,
@@ -22,7 +25,8 @@ export interface InquiryFormInput {
   brandName: string;
   contact: string;
   collaborationType: CollaborationType;
-  budgetInr: string;
+  timeline: string;
+  budgetInr: string | number;
   message: string;
 }
 
@@ -49,11 +53,23 @@ export interface WheelSegment {
   path: string;
 }
 
-const STORAGE_KEY = 'muskaan_creator_hub_v1';
+const STORAGE_KEY = 'muskaan_creator_hub_v2';
 
 export function formatInr(amount: number): string {
   const safe = Number.isFinite(amount) ? Math.max(0, Math.round(amount)) : 0;
   return `₹${safe.toLocaleString('en-IN')}`;
+}
+
+export function clampCollabBudget(rawBudget: number | string): number {
+  const numeric =
+    typeof rawBudget === 'number'
+      ? rawBudget
+      : Number(String(rawBudget).replace(/[^\d]/g, ''));
+  if (!Number.isFinite(numeric)) return MIN_COLLAB_BUDGET_INR;
+  return Math.min(
+    MAX_COLLAB_BUDGET_INR,
+    Math.max(MIN_COLLAB_BUDGET_INR, Math.round(numeric))
+  );
 }
 
 export function filterProducts(
@@ -115,22 +131,33 @@ export function validateInquiryForm(
 ): InquiryValidationResult {
   const errors: InquiryValidationResult['errors'] = {};
 
-  if (!input.brandName.trim()) {
-    errors.brandName = 'Please enter your brand or name.';
+  if (input.brandName.trim().length < 2) {
+    errors.brandName = 'Please enter your brand or creator name (at least 2 characters).';
   }
 
   const contactTrimmed = input.contact.trim();
-  if (!contactTrimmed || contactTrimmed.length < 5) {
-    errors.contact = 'Please enter an email address or WhatsApp number.';
+  if (!contactTrimmed || contactTrimmed.length < 4) {
+    errors.contact = 'Please enter your email, WhatsApp, or Instagram handle.';
   }
 
-  const numericBudget = Number(input.budgetInr.replace(/[^\d]/g, ''));
-  if (!Number.isFinite(numericBudget) || numericBudget < 1000) {
-    errors.budgetInr = 'Please enter an estimated budget (at least ₹1,000).';
+  if (input.timeline.trim().length < 2) {
+    errors.timeline = 'Please choose or enter a campaign timeline.';
   }
 
-  if (input.message.trim().length < 10) {
-    errors.message = 'Please add a short campaign brief (at least 10 characters).';
+  const numericBudget =
+    typeof input.budgetInr === 'number'
+      ? input.budgetInr
+      : Number(String(input.budgetInr).replace(/[^\d]/g, ''));
+  if (
+    !Number.isFinite(numericBudget) ||
+    numericBudget < MIN_COLLAB_BUDGET_INR ||
+    numericBudget > MAX_COLLAB_BUDGET_INR
+  ) {
+    errors.budgetInr = `Collaboration budget must be between ₹5,000 and ₹5,00,000.`;
+  }
+
+  if (input.message.trim().length < 5) {
+    errors.message = 'Please add brief collaboration notes (at least 5 characters).';
   }
 
   return {
@@ -154,7 +181,7 @@ export function validateCheckoutForm(
   }
 
   if (input.addressNote.trim().length < 6) {
-    errors.addressNote = 'Please enter your city / delivery address or size note.';
+    errors.addressNote = 'Please enter your complete delivery address.';
   }
 
   return {
@@ -163,7 +190,10 @@ export function validateCheckoutForm(
   };
 }
 
-export function sanitizeExternalUrl(raw: string, fallback = 'https://www.instagram.com/miss_muskaan_24/'): string {
+export function sanitizeExternalUrl(
+  raw: string,
+  fallback = 'https://www.instagram.com/fake_smiileee_04'
+): string {
   const trimmed = raw.trim();
   if (!trimmed) return fallback;
   try {
@@ -231,18 +261,31 @@ export function loadHubState(): CreatorHubState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_HUB_STATE;
     const parsed = JSON.parse(raw) as Partial<CreatorHubState>;
+    const customLetterOverride = Array.isArray(parsed.products)
+      ? parsed.products.find((p) => p.id === CUSTOM_LETTER_PRODUCT.id)
+      : undefined;
+
     return {
       ...DEFAULT_HUB_STATE,
       ...parsed,
-      products: Array.isArray(parsed.products) && parsed.products.length > 0
-        ? parsed.products
-        : DEFAULT_HUB_STATE.products,
-      metrics: Array.isArray(parsed.metrics) && parsed.metrics.length > 0
-        ? parsed.metrics
-        : DEFAULT_HUB_STATE.metrics,
-      collaborations: Array.isArray(parsed.collaborations) && parsed.collaborations.length > 0
-        ? parsed.collaborations
-        : DEFAULT_HUB_STATE.collaborations,
+      // Enforce strictly ONLY the Custom Letter product in the storefront
+      products: [
+        customLetterOverride
+          ? {
+              ...CUSTOM_LETTER_PRODUCT,
+              priceInr:
+                Number.isFinite(customLetterOverride.priceInr) &&
+                customLetterOverride.priceInr > 0
+                  ? customLetterOverride.priceInr
+                  : CUSTOM_LETTER_PRODUCT.priceInr,
+              note: customLetterOverride.note || CUSTOM_LETTER_PRODUCT.note,
+            }
+          : CUSTOM_LETTER_PRODUCT,
+      ],
+      metrics:
+        Array.isArray(parsed.metrics) && parsed.metrics.length > 0
+          ? parsed.metrics
+          : DEFAULT_HUB_STATE.metrics,
     };
   } catch {
     return DEFAULT_HUB_STATE;

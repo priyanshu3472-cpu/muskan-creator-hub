@@ -21,14 +21,6 @@ export interface AudienceMetric {
   color: string;
 }
 
-export interface BrandCollaboration {
-  id: string;
-  brandName: string;
-  deliverable: string;
-  highlight: string;
-  linkUrl: string;
-}
-
 export interface CollabPackage {
   id: string;
   title: string;
@@ -38,11 +30,20 @@ export interface CollabPackage {
   deliverables: string;
 }
 
+export interface CollabBudgetTier {
+  id: string;
+  label: string;
+  defaultBudgetInr: number;
+  helper: string;
+}
+
 export type CollaborationType =
-  | 'Styling Reel'
-  | 'Product Review & Story'
-  | 'Multi-Post Campaign'
-  | 'Brand Ambassadorship';
+  | 'Instagram Reel'
+  | 'Reel + Story Package'
+  | 'Product Review & Unboxing'
+  | 'Brand Ambassadorship'
+  | 'Custom Brand Campaign'
+  | 'Collaboration Inquiry';
 
 export interface CreatorHubState {
   creatorName: string;
@@ -53,117 +54,135 @@ export interface CreatorHubState {
   avatarUrl: string;
   products: StoreProduct[];
   metrics: AudienceMetric[];
-  collaborations: BrandCollaboration[];
 }
 
+export const MIN_COLLAB_BUDGET_INR = 5000;
+export const MAX_COLLAB_BUDGET_INR = 500000;
+
 export const COLLABORATION_TYPES: readonly CollaborationType[] = [
-  'Styling Reel',
-  'Product Review & Story',
-  'Multi-Post Campaign',
+  'Instagram Reel',
+  'Reel + Story Package',
+  'Product Review & Unboxing',
   'Brand Ambassadorship',
+  'Custom Brand Campaign',
+  'Collaboration Inquiry',
 ] as const;
 
 export const COLLAB_PACKAGES: readonly CollabPackage[] = [
   {
-    id: 'pkg-styling-reel',
-    title: 'Styling Reel',
-    collaborationType: 'Styling Reel',
-    startingBudgetInr: 6500,
-    summary: '30–45s outfit transition or beauty lookbook Reel tailored for high saves.',
-    deliverables: '1 HD Reel + Story Repost',
+    id: 'pkg-reel-starter',
+    title: 'Instagram Reel Deal',
+    collaborationType: 'Instagram Reel',
+    startingBudgetInr: 5000,
+    summary: '1 HD Styling / Beauty Reel + Bio Link Mention (₹5,000+)',
+    deliverables: '1 HD Reel + Bio Link Mention',
   },
   {
-    id: 'pkg-review-story',
-    title: 'Product Review & Story',
-    collaborationType: 'Product Review & Story',
-    startingBudgetInr: 9500,
-    summary: 'Honest texture test, close-up application & tracked swipe-up link frame.',
-    deliverables: '1 Dedicated Reel + 3 Story Frames',
+    id: 'pkg-reel-story',
+    title: 'Reel + Story Package',
+    collaborationType: 'Reel + Story Package',
+    startingBudgetInr: 15000,
+    summary: '1 Dedicated Hero Reel + 3 Interactive Story Frames (₹15,000+)',
+    deliverables: '1 Hero Reel + 3 Story Frames',
   },
   {
-    id: 'pkg-multi-post',
-    title: 'Multi-Post Campaign',
-    collaborationType: 'Multi-Post Campaign',
-    startingBudgetInr: 18000,
-    summary: 'Full launch bundle with hero Reel, skincare routine carousel & usage rights.',
-    deliverables: '2 Reels + 1 Carousel + 5 Stories',
+    id: 'pkg-unboxing-review',
+    title: 'Unboxing & Product Review',
+    collaborationType: 'Product Review & Unboxing',
+    startingBudgetInr: 25000,
+    summary: '1 Authentic Review Reel + 2 Wear-Test Story Updates (₹25,000+)',
+    deliverables: '1 Review Reel + 2 Wear-Test Stories',
+  },
+  {
+    id: 'pkg-ambassador',
+    title: 'Brand Ambassadorship',
+    collaborationType: 'Brand Ambassadorship',
+    startingBudgetInr: 50000,
+    summary: '3 Campaign Reels + Carousel + Full Usage Rights (₹50,000+)',
+    deliverables: '3 Reels + Carousel + Usage Rights',
+  },
+  {
+    id: 'pkg-custom-campaign',
+    title: 'Custom Brand Campaign',
+    collaborationType: 'Custom Brand Campaign',
+    startingBudgetInr: 10000,
+    summary: 'Tailored launch campaign built around your product goals',
+    deliverables: 'Custom Creator Deliverables',
+  },
+  {
+    id: 'pkg-question',
+    title: 'I have a quick question about collaborating',
+    collaborationType: 'Collaboration Inquiry',
+    startingBudgetInr: 5000,
+    summary: 'Ask Muskaan about availability, rates, or campaign fit',
+    deliverables: 'Direct Response Within 24 Hours',
   },
 ];
 
+export const COLLAB_BUDGET_TIERS: readonly CollabBudgetTier[] = [
+  {
+    id: 'tier-5k-15k',
+    label: '₹5,000 – ₹15,000',
+    defaultBudgetInr: 5000,
+    helper: 'Starter Reel collaborations',
+  },
+  {
+    id: 'tier-15k-35k',
+    label: '₹15,000 – ₹35,000',
+    defaultBudgetInr: 20000,
+    helper: 'Reel + Story & Product Review bundles',
+  },
+  {
+    id: 'tier-35k-75k',
+    label: '₹35,000 – ₹75,000',
+    defaultBudgetInr: 45000,
+    helper: 'Multi-deliverable brand campaigns',
+  },
+  {
+    id: 'tier-75k-plus',
+    label: '₹75,000 or more',
+    defaultBudgetInr: 100000,
+    helper: 'Flagship ambassadorships & usage rights',
+  },
+];
+
+export const COLLAB_TIMELINES: readonly string[] = [
+  'Urgent (Within 1 Week)',
+  '2–4 Weeks',
+  '1–2 Months',
+  'Flexible / Exploring dates',
+] as const;
+
+export const COLLAB_CLIENT_TYPES: readonly string[] = [
+  'An established beauty or fashion brand',
+  'A D2C startup or emerging label',
+  'A PR agency, for one of its clients',
+  'A boutique or personal business',
+] as const;
+
+export const CUSTOM_LETTER_PRODUCT: StoreProduct = {
+  id: 'prod-custom-letter',
+  title: 'Pookie Custom Letter',
+  note: 'Handwritten in cursive on blush cotton stationery and sealed in a signature rose envelope — crafted with heart and delivered across India.',
+  priceInr: 299,
+  kind: 'own',
+  brandLabel: 'Signature Atelier Edition',
+  imageUrl: '/src/assets/images/pookie_letter_edition_1797497226021.jpg',
+};
+
 export const AUDIENCE_BREAKDOWN = {
   demographics: ['78% Women', 'Ages 18–24 & 25–34', 'India (Tier 1 & 2 Cities)'],
-  contentPillars: ['Beauty Reviews', 'Styling', 'Skincare', 'Short-Form Reels'],
+  contentPillars: ['Beauty Reviews', 'Festive Styling', 'Skincare', 'Short-Form Reels'],
 };
 
 export const DEFAULT_HUB_STATE: CreatorHubState = {
   creatorName: 'Muskaan',
-  handle: '@miss_muskaan_24',
-  instagramUrl: 'https://www.instagram.com/miss_muskaan_24/',
-  tagline: 'Fashion, Lifestyle & Social Media Influencer',
-  bio: 'Authentic styling, everyday skincare routines, and honest product reviews. Shop my official boutique pieces and favorite brand collaborations.',
+  handle: '@fake_smiileee_04',
+  instagramUrl: 'https://www.instagram.com/fake_smiileee_04',
+  tagline: 'Fashion, Beauty & Luxury Creator Hub',
+  bio: 'Partner with Muskaan for authentic beauty & fashion storytelling, or commission a handwritten Pookie Custom Letter crafted with warmth and delivered across India.',
   avatarUrl: '/src/assets/images/muskan_maroon_chibi_hero_1797248705659.jpg',
-  products: [
-    {
-      id: 'prod-kurti-set',
-      title: "Muskaan's Festive Maroon Kurti Set",
-      note: 'Soft breathable cotton-silk with delicate antique zari neckline.',
-      priceInr: 1499,
-      kind: 'own',
-      brandLabel: 'Own Brand',
-      imageUrl: '/src/assets/images/product_maroon_kurti_set_1797416765827.jpg',
-    },
-    {
-      id: 'prod-rose-oil',
-      title: 'Rose Glow Face Oil & Tint',
-      note: 'Lightweight botanical elixir for glass-skin prep before makeup.',
-      priceInr: 699,
-      kind: 'own',
-      brandLabel: 'Own Brand',
-      imageUrl: '/src/assets/images/product_rose_face_oil_1797416764965.jpg',
-    },
-    {
-      id: 'prod-scrunchie-trio',
-      title: 'Silk Satin Scrunchie Trio',
-      note: 'Blush, champagne & wine mulberry satin set — zero hair crease.',
-      priceInr: 399,
-      kind: 'own',
-      brandLabel: 'Own Brand',
-      imageUrl: '/src/assets/images/product_satin_scrunchie_trio_1797416765736.jpg',
-    },
-    {
-      id: 'prod-lip-tint',
-      title: 'Velvet Rosewood Lip Tint',
-      note: 'Soft blurred berry-pink flush worn in my everyday GRWM Reels.',
-      priceInr: 499,
-      kind: 'collab',
-      brandLabel: 'Collab Pick',
-      promoCode: 'MUSKAAN15',
-      shopUrl: 'https://www.instagram.com/miss_muskaan_24/',
-      imageUrl: '/src/assets/images/product_velvet_lip_tint_1797416766575.jpg',
-    },
-    {
-      id: 'prod-sunglasses',
-      title: 'Classic Tortoise Sunglasses',
-      note: 'Lightweight UV-400 amber frames for effortless brunch looks.',
-      priceInr: 899,
-      kind: 'collab',
-      brandLabel: 'Collab Pick',
-      promoCode: 'SUNNY10',
-      shopUrl: 'https://www.instagram.com/miss_muskaan_24/',
-      imageUrl: '/src/assets/images/product_classic_sunglasses_1797416766813.jpg',
-    },
-    {
-      id: 'prod-face-mist',
-      title: 'Dewy Niacinamide Facial Mist',
-      note: 'Ultra-fine rose hydrosol & niacinamide refresh spray for glow.',
-      priceInr: 649,
-      kind: 'collab',
-      brandLabel: 'Collab Pick',
-      promoCode: 'GLOW15',
-      shopUrl: 'https://www.instagram.com/miss_muskaan_24/',
-      imageUrl: '/src/assets/images/product_niacinamide_mist_1797416768406.jpg',
-    },
-  ],
+  products: [CUSTOM_LETTER_PRODUCT],
   metrics: [
     {
       id: 'views',
@@ -171,7 +190,7 @@ export const DEFAULT_HUB_STATE: CreatorHubState = {
       value: '10K+',
       caption: 'Monthly Reel Views',
       weight: 38,
-      color: '#D83A56',
+      color: '#8A1538',
     },
     {
       id: 'reach',
@@ -179,7 +198,7 @@ export const DEFAULT_HUB_STATE: CreatorHubState = {
       value: '19K+',
       caption: '30-Day Discovery',
       weight: 28,
-      color: '#EA6B81',
+      color: '#D4AF37',
     },
     {
       id: 'followers',
@@ -187,7 +206,7 @@ export const DEFAULT_HUB_STATE: CreatorHubState = {
       value: '558+',
       caption: 'Engaged Community',
       weight: 19,
-      color: '#9F2B4C',
+      color: '#5B1028',
     },
     {
       id: 'accountReach',
@@ -195,37 +214,7 @@ export const DEFAULT_HUB_STATE: CreatorHubState = {
       value: '126',
       caption: 'Avg. Daily Accounts',
       weight: 15,
-      color: '#E5989B',
-    },
-  ],
-  collaborations: [
-    {
-      id: 'collab-nykaa',
-      brandName: 'Nykaa Fashion',
-      deliverable: 'Reel + Story',
-      highlight: 'Festive maroon kurti lookbook & affordable ethnic accessory styling with direct storefront swipe-ups.',
-      linkUrl: 'https://www.instagram.com/miss_muskaan_24/',
-    },
-    {
-      id: 'collab-myntra',
-      brandName: 'Myntra Studio',
-      deliverable: 'Styling Reel',
-      highlight: '3 transitional ethnic-to-casual college outfits curated with high-save transition edits.',
-      linkUrl: 'https://www.instagram.com/miss_muskaan_24/',
-    },
-    {
-      id: 'collab-mamaearth',
-      brandName: 'Mamaearth Skincare',
-      deliverable: 'Product Review Reel',
-      highlight: 'Honest 7-day AM glow serum wear-test & texture close-up under natural daylight.',
-      linkUrl: 'https://www.instagram.com/miss_muskaan_24/',
-    },
-    {
-      id: 'collab-plum',
-      brandName: 'Plum Goodness',
-      deliverable: 'Reel + Carousel',
-      highlight: 'Niacinamide mist & velvet tint 5-minute everyday glow tutorial for warm undertones.',
-      linkUrl: 'https://www.instagram.com/miss_muskaan_24/',
+      color: '#B5892E',
     },
   ],
 };

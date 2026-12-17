@@ -1,35 +1,35 @@
-import React, { useCallback, useState } from 'react';
-import type { CreatorHubState, StoreProduct } from './data/muskaanData';
-import {
-  addToCart,
-  calculateCartTotals,
-  loadHubState,
-  removeFromCart,
-  resetHubState,
-  saveHubState,
-  updateCartQuantity,
-  type CartItem,
-  type StoreFilter,
-} from './utils/storeLogic';
-import { Navbar } from './components/Navbar';
-import { MenuDrawer } from './components/MenuDrawer';
-import { HeroSection } from './components/HeroSection';
-import { StoreSection } from './components/StoreSection';
-import { CartDrawer } from './components/CartDrawer';
-import { MediaKitSection } from './components/MediaKitSection';
-import { CollaborationsSection } from './components/CollaborationsSection';
-import { WorkWithMeSection } from './components/WorkWithMeSection';
-import { CreatorModeDrawer } from './components/CreatorModeDrawer';
+import React, { useCallback, useEffect, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { CUSTOM_LETTER_PRODUCT, DEFAULT_HUB_STATE } from './data/muskaanData';
+import { auth } from './firebase';
+import { AboutSection } from './components/AboutSection';
+import { CustomLetterSection } from './components/CustomLetterSection';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
+import { HeroSection } from './components/HeroSection';
+import { MenuDrawer } from './components/MenuDrawer';
+import { Navbar } from './components/Navbar';
+import { ProfileModal } from './components/ProfileModal';
+import { WorkWithMeModal } from './components/WorkWithMeModal';
 
 export default function App() {
-  const [profile, setProfile] = useState<CreatorHubState>(() => loadHubState());
-  const [storeFilter, setStoreFilter] = useState<StoreFilter>('all');
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
+  const profile = DEFAULT_HUB_STATE;
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [creatorMode, setCreatorMode] = useState(false);
-  const [isCreatorEditorOpen, setIsCreatorEditorOpen] = useState(false);
+  const [isWorkWithMeOpen, setIsWorkWithMeOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [profileFocusOrderId, setProfileFocusOrderId] = useState<string | undefined>(
+    undefined
+  );
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setAuthReady(true);
+    });
+    return unsubscribe;
+  }, []);
 
   const navigateToSection = useCallback((sectionId: string) => {
     const el = document.getElementById(sectionId);
@@ -38,144 +38,85 @@ export default function App() {
     }
   }, []);
 
-  const handleShopStore = useCallback(
-    (filter: StoreFilter = 'all') => {
-      setStoreFilter(filter);
-      navigateToSection('store');
-    },
-    [navigateToSection]
-  );
-
-  const handleAddToCart = useCallback((product: StoreProduct) => {
-    setCart((prev) => addToCart(prev, product));
+  const handleOpenProfile = useCallback((focusOrderId?: string) => {
+    setProfileFocusOrderId(focusOrderId);
+    setIsProfileOpen(true);
   }, []);
 
-  const handleUpdateQuantity = useCallback((productId: string, delta: number) => {
-    setCart((prev) => updateCartQuantity(prev, productId, delta));
-  }, []);
-
-  const handleRemoveItem = useCallback((productId: string) => {
-    setCart((prev) => removeFromCart(prev, productId));
-  }, []);
-
-  const handleUpdateProfile = useCallback((next: CreatorHubState) => {
-    setProfile(next);
-    saveHubState(next);
-  }, []);
-
-  const handleDeleteProduct = useCallback((productId: string) => {
-    setProfile((prev) => {
-      const next = {
-        ...prev,
-        products: prev.products.filter((p) => p.id !== productId),
-      };
-      saveHubState(next);
-      return next;
-    });
-  }, []);
-
-  const handleDeleteCollaboration = useCallback((collabId: string) => {
-    setProfile((prev) => {
-      const next = {
-        ...prev,
-        collaborations: prev.collaborations.filter((c) => c.id !== collabId),
-      };
-      saveHubState(next);
-      return next;
-    });
-  }, []);
-
-  const handleResetDefaults = useCallback(() => {
-    const fresh = resetHubState();
-    setProfile(fresh);
-  }, []);
-
-  const cartTotals = calculateCartTotals(cart);
+  const signedInLabel = user
+    ? (user.displayName?.split(' ')[0] || user.email?.split('@')[0] || 'Account')
+    : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF5F7] text-[#1F1A1C]">
-      <Navbar
-        creatorName={profile.creatorName}
-        cartCount={cartTotals.itemCount}
-        creatorMode={creatorMode}
-        onShopStore={() => handleShopStore('all')}
-        onOpenCart={() => setIsCartOpen(true)}
-        onOpenMenu={() => setIsMenuOpen(true)}
-        onNavigate={navigateToSection}
-      />
-
-      <main className="flex-1">
-        <HeroSection
-          profile={profile}
-          onShopStore={handleShopStore}
+    <ErrorBoundary>
+      <div className="min-h-screen flex flex-col bg-[#FAF4ED] text-[#220A12] app-shell-root">
+        <Navbar
+          creatorName={profile.creatorName}
+          signedInLabel={signedInLabel}
           onNavigate={navigateToSection}
+          onOpenWorkWithMe={() => setIsWorkWithMeOpen(true)}
+          onOpenProfile={() => handleOpenProfile()}
+          onOpenMenu={() => setIsMenuOpen(true)}
         />
 
-        <StoreSection
-          products={profile.products}
-          activeFilter={storeFilter}
-          cartCount={cartTotals.itemCount}
-          cartSubtotalInr={cartTotals.subtotalInr}
-          creatorMode={creatorMode}
-          onFilterChange={setStoreFilter}
-          onAddToCart={handleAddToCart}
-          onOpenCart={() => setIsCartOpen(true)}
-          onOpenCreatorEditor={() => setIsCreatorEditorOpen(true)}
-          onDeleteProduct={handleDeleteProduct}
-        />
+        <main className="flex-1">
+          <HeroSection
+            profile={profile}
+            onNavigate={navigateToSection}
+            onOpenWorkWithMe={() => setIsWorkWithMeOpen(true)}
+          />
 
-        <MediaKitSection metrics={profile.metrics} />
+          <CustomLetterSection
+            product={profile.products[0] ?? CUSTOM_LETTER_PRODUCT}
+            customerUid={user?.uid ?? null}
+            customerEmail={user?.email ?? null}
+            onOpenMyOrders={(orderId) => handleOpenProfile(orderId)}
+          />
 
-        <CollaborationsSection
-          collaborations={profile.collaborations}
-          creatorMode={creatorMode}
-          onOpenCreatorEditor={() => setIsCreatorEditorOpen(true)}
-          onDeleteCollaboration={handleDeleteCollaboration}
-        />
+          <AboutSection
+            creatorName={profile.creatorName}
+            handle={profile.handle}
+            instagramUrl={profile.instagramUrl}
+            metrics={profile.metrics}
+          />
+        </main>
 
-        <WorkWithMeSection
+        <Footer
           creatorName={profile.creatorName}
           handle={profile.handle}
+          instagramUrl={profile.instagramUrl}
+          onNavigate={navigateToSection}
+          onOpenWorkWithMe={() => setIsWorkWithMeOpen(true)}
+          onOpenProfile={() => handleOpenProfile()}
         />
-      </main>
 
-      <Footer
-        creatorName={profile.creatorName}
-        handle={profile.handle}
-        instagramUrl={profile.instagramUrl}
-        onNavigate={navigateToSection}
-      />
+        <MenuDrawer
+          isOpen={isMenuOpen}
+          creatorName={profile.creatorName}
+          handle={profile.handle}
+          signedInLabel={signedInLabel}
+          onClose={() => setIsMenuOpen(false)}
+          onNavigate={navigateToSection}
+          onOpenWorkWithMe={() => setIsWorkWithMeOpen(true)}
+          onOpenProfile={() => handleOpenProfile()}
+        />
 
-      <MenuDrawer
-        isOpen={isMenuOpen}
-        creatorName={profile.creatorName}
-        handle={profile.handle}
-        creatorMode={creatorMode}
-        onClose={() => setIsMenuOpen(false)}
-        onNavigate={navigateToSection}
-        onToggleCreatorMode={() => setCreatorMode((prev) => !prev)}
-        onOpenCreatorEditor={() => {
-          setCreatorMode(true);
-          setIsCreatorEditorOpen(true);
-        }}
-      />
+        <WorkWithMeModal
+          isOpen={isWorkWithMeOpen}
+          creatorName={profile.creatorName}
+          handle={profile.handle}
+          instagramUrl={profile.instagramUrl}
+          onClose={() => setIsWorkWithMeOpen(false)}
+        />
 
-      <CartDrawer
-        isOpen={isCartOpen}
-        items={cart}
-        onClose={() => setIsCartOpen(false)}
-        onUpdateQuantity={handleUpdateQuantity}
-        onRemoveItem={handleRemoveItem}
-        onClearCart={() => setCart([])}
-      />
-
-      <CreatorModeDrawer
-        isOpen={isCreatorEditorOpen}
-        profile={profile}
-        onClose={() => setIsCreatorEditorOpen(false)}
-        onUpdateProfile={handleUpdateProfile}
-        onResetDefaults={handleResetDefaults}
-      />
-    </div>
+        <ProfileModal
+          isOpen={isProfileOpen}
+          user={user}
+          authReady={authReady}
+          initialFocusOrderId={profileFocusOrderId}
+          onClose={() => setIsProfileOpen(false)}
+        />
+      </div>
+    </ErrorBoundary>
   );
 }

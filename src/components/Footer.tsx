@@ -1,11 +1,13 @@
 import React from 'react';
-import { Instagram } from 'lucide-react';
+import { Instagram, UserCircle2 } from 'lucide-react';
 
 interface FooterProps {
   creatorName: string;
   handle: string;
   instagramUrl: string;
   onNavigate: (sectionId: string) => void;
+  onOpenWorkWithMe: () => void;
+  onOpenProfile: () => void;
 }
 
 export function Footer({
@@ -13,86 +15,78 @@ export function Footer({
   handle,
   instagramUrl,
   onNavigate,
+  onOpenWorkWithMe,
+  onOpenProfile,
 }: FooterProps) {
   return (
-    <footer className="bg-white border-t border-[#F3D5DC]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-          <div className="md:col-span-5 space-y-2">
-            <p className="font-display text-2xl font-bold text-[#1F1A1C]">
+    <footer className="bg-[#19040B] text-[#EADCD4] border-t border-[#D4AF37]/25">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-1.5">
+            <p className="font-display text-xl font-bold text-[#FAF4ED]">
               {creatorName}
             </p>
-            <p className="text-xs sm:text-sm text-[#66575D] max-w-xs leading-relaxed">
-              Fashion, Lifestyle &amp; Beauty Creator Bio Hub, Boutique Storefront &amp;
-              Brand Portfolio.
+            <p className="text-xs text-[#C7B3AB]">
+              Creator Collaborations &amp; Pookie Custom Letter Boutique
             </p>
-            <a
-              href={instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              referrerPolicy="no-referrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D83A56] hover:text-[#BF2D48] pt-1"
+          </div>
+
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm font-medium"
+          >
+            <button
+              type="button"
+              onClick={() => onNavigate('home')}
+              className="hover:text-[#E8CA6E] transition-colors cursor-pointer"
             >
-              <Instagram className="w-4 h-4" />
-              <span>{handle}</span>
-            </a>
-          </div>
-
-          <div className="md:col-span-4 space-y-2">
-            <p className="text-xs font-semibold text-[#1F1A1C] uppercase tracking-wider">
-              Quick Links
-            </p>
-            <div className="flex flex-col items-start gap-1.5 text-xs sm:text-sm text-[#66575D]">
-              <button
-                type="button"
-                onClick={() => onNavigate('store')}
-                className="hover:text-[#D83A56] transition-colors cursor-pointer py-0.5"
-              >
-                Shop My Store
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('media-kit')}
-                className="hover:text-[#D83A56] transition-colors cursor-pointer py-0.5"
-              >
-                Audience &amp; Media Kit
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('collaborations')}
-                className="hover:text-[#D83A56] transition-colors cursor-pointer py-0.5"
-              >
-                Brand Collaborations
-              </button>
-            </div>
-          </div>
-
-          <div className="md:col-span-3 space-y-2">
-            <p className="text-xs font-semibold text-[#1F1A1C] uppercase tracking-wider">
-              Bookings
-            </p>
-            <div className="flex flex-col items-start gap-1.5 text-xs sm:text-sm text-[#66575D]">
-              <button
-                type="button"
-                onClick={() => onNavigate('work-with-me')}
-                className="hover:text-[#D83A56] transition-colors cursor-pointer py-0.5"
-              >
-                Collab Packages
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('work-with-me')}
-                className="hover:text-[#D83A56] transition-colors cursor-pointer py-0.5"
-              >
-                Work With Me
-              </button>
-            </div>
-          </div>
+              Home
+            </button>
+            <button
+              type="button"
+              onClick={onOpenWorkWithMe}
+              className="hover:text-[#E8CA6E] transition-colors cursor-pointer"
+            >
+              Work With Me
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('custom-letter')}
+              className="hover:text-[#E8CA6E] transition-colors cursor-pointer"
+            >
+              Custom Letter
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('about')}
+              className="hover:text-[#E8CA6E] transition-colors cursor-pointer"
+            >
+              About
+            </button>
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              data-testid="footer-my-profile-btn"
+              className="inline-flex items-center gap-1.5 text-[#E8CA6E] hover:text-[#FAF4ED] transition-colors cursor-pointer"
+            >
+              <UserCircle2 className="w-3.5 h-3.5" />
+              <span>My Profile</span>
+            </button>
+          </nav>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-[#F3D5DC] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#66575D]">
-          <p>© 2026 {creatorName} Creator Hub. All rights reserved.</p>
-          <p>{handle}</p>
+        <div className="mt-6 pt-5 border-t border-[#D4AF37]/15 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#AE9790]">
+          <p>© 2026 {creatorName} Boutique. All rights reserved.</p>
+          <a
+            href={instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            referrerPolicy="no-referrer"
+            className="inline-flex items-center gap-1.5 text-[#E8CA6E] hover:text-[#FAF4ED] transition-colors"
+          >
+            <Instagram className="w-3.5 h-3.5" />
+            <span>{handle}</span>
+          </a>
         </div>
       </div>
     </footer>

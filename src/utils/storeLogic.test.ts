@@ -1,114 +1,111 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_HUB_STATE } from '../data/muskaanData';
+import {
+  COLLAB_PACKAGES,
+  CUSTOM_LETTER_PRODUCT,
+  DEFAULT_HUB_STATE,
+  MAX_COLLAB_BUDGET_INR,
+  MIN_COLLAB_BUDGET_INR,
+} from '../data/muskaanData';
 import {
   addToCart,
   buildWheelSegments,
   calculateCartTotals,
-  filterProducts,
+  clampCollabBudget,
   formatInr,
   removeFromCart,
   sanitizeExternalUrl,
   updateCartQuantity,
-  validateCheckoutForm,
   validateInquiryForm,
 } from './storeLogic';
 
 test('formatInr formats Indian rupee amounts cleanly', () => {
-  assert.equal(formatInr(1499), '₹1,499');
-  assert.equal(formatInr(18000), '₹18,000');
+  assert.equal(formatInr(299), '₹299');
+  assert.equal(formatInr(5000), '₹5,000');
+  assert.equal(formatInr(500000), '₹5,00,000');
   assert.equal(formatInr(0), '₹0');
 });
 
-test('filterProducts returns All, Own Brand, or Collab Pick subsets accurately', () => {
-  const all = filterProducts(DEFAULT_HUB_STATE.products, 'all');
-  const own = filterProducts(DEFAULT_HUB_STATE.products, 'own');
-  const collab = filterProducts(DEFAULT_HUB_STATE.products, 'collab');
-
-  assert.equal(all.length, 6);
-  assert.equal(own.length, 3);
-  assert.equal(collab.length, 3);
-  assert.ok(own.every((p) => p.kind === 'own'));
-  assert.ok(collab.every((p) => p.kind === 'collab'));
+test('COLLAB_PACKAGES exposes creator deal options starting at ₹5,000+', () => {
+  assert.ok(COLLAB_PACKAGES.length >= 4);
+  assert.ok(
+    COLLAB_PACKAGES.every((pkg) => pkg.startingBudgetInr >= MIN_COLLAB_BUDGET_INR)
+  );
 });
 
-test('cart state helpers handle adding, quantity increments/decrements, removal, and totals', () => {
-  const kurti = DEFAULT_HUB_STATE.products[0]; // 1499
-  const oil = DEFAULT_HUB_STATE.products[1]; // 699
+test('DEFAULT_HUB_STATE strictly contains only Custom Letter product', () => {
+  assert.equal(DEFAULT_HUB_STATE.products.length, 1);
+  assert.equal(DEFAULT_HUB_STATE.products[0].id, CUSTOM_LETTER_PRODUCT.id);
+  assert.equal(DEFAULT_HUB_STATE.products[0].title, 'Pookie Custom Letter');
+});
 
-  let cart = addToCart([], kurti);
-  cart = addToCart(cart, kurti);
-  cart = addToCart(cart, oil);
+test('cart state helpers handle Custom Letter adding, quantity updates, removal, and totals', () => {
+  let cart = addToCart([], CUSTOM_LETTER_PRODUCT);
+  cart = addToCart(cart, CUSTOM_LETTER_PRODUCT);
 
-  assert.deepEqual(calculateCartTotals(cart), {
-    itemCount: 3,
-    subtotalInr: 1499 * 2 + 699,
-  });
-
-  cart = updateCartQuantity(cart, kurti.id, -1);
   assert.deepEqual(calculateCartTotals(cart), {
     itemCount: 2,
-    subtotalInr: 1499 + 699,
+    subtotalInr: CUSTOM_LETTER_PRODUCT.priceInr * 2,
   });
 
-  cart = updateCartQuantity(cart, oil.id, -1);
-  assert.equal(cart.length, 1);
+  cart = updateCartQuantity(cart, CUSTOM_LETTER_PRODUCT.id, -1);
+  assert.deepEqual(calculateCartTotals(cart), {
+    itemCount: 1,
+    subtotalInr: CUSTOM_LETTER_PRODUCT.priceInr,
+  });
 
-  cart = removeFromCart(cart, kurti.id);
+  cart = removeFromCart(cart, CUSTOM_LETTER_PRODUCT.id);
   assert.deepEqual(calculateCartTotals(cart), {
     itemCount: 0,
     subtotalInr: 0,
   });
 });
 
-test('validateInquiryForm rejects incomplete fields and accepts valid submissions', () => {
-  const invalid = validateInquiryForm({
-    brandName: '',
-    contact: 'abc',
-    collaborationType: 'Styling Reel',
-    budgetInr: '500',
-    message: 'Hi',
-  });
-  assert.equal(invalid.valid, false);
-  assert.ok(invalid.errors.brandName);
-  assert.ok(invalid.errors.contact);
-  assert.ok(invalid.errors.budgetInr);
-  assert.ok(invalid.errors.message);
-
-  const valid = validateInquiryForm({
-    brandName: 'Glow Studio',
-    contact: 'riya@glowstudio.in',
-    collaborationType: 'Product Review & Story',
-    budgetInr: '9500',
-    message: 'Would love a hydrating mist review Reel next week.',
-  });
-  assert.equal(valid.valid, true);
+test('clampCollabBudget locks budget strictly between ₹5,000 and ₹5,00,000', () => {
+  assert.equal(MIN_COLLAB_BUDGET_INR, 5000);
+  assert.equal(MAX_COLLAB_BUDGET_INR, 500000);
+  assert.equal(clampCollabBudget(0), 5000);
+  assert.equal(clampCollabBudget(3200), 5000);
+  assert.equal(clampCollabBudget('1200'), 5000);
+  assert.equal(clampCollabBudget(25000), 25000);
+  assert.equal(clampCollabBudget(900000), 500000);
 });
 
-test('validateCheckoutForm requires valid name, 10-digit phone, and delivery note', () => {
-  const bad = validateCheckoutForm({
-    customerName: '',
-    phoneOrWhatsapp: '1234',
-    addressNote: 'Hi',
+test('validateInquiryForm enforces minimum ₹5,000 budget, timeline, and collaboration fields', () => {
+  const belowMin = validateInquiryForm({
+    brandName: '',
+    contact: 'abc',
+    collaborationType: 'Instagram Reel',
+    timeline: '',
+    budgetInr: 4500,
+    message: 'Hi',
   });
-  assert.equal(bad.valid, false);
+  assert.equal(belowMin.valid, false);
+  assert.ok(belowMin.errors.brandName);
+  assert.ok(belowMin.errors.contact);
+  assert.ok(belowMin.errors.timeline);
+  assert.ok(belowMin.errors.budgetInr);
+  assert.ok(belowMin.errors.message);
 
-  const good = validateCheckoutForm({
-    customerName: 'Ananya Verma',
-    phoneOrWhatsapp: '+91 9876543210',
-    addressNote: 'Size M, Indiranagar, Bengaluru 560038',
+  const validAtMin = validateInquiryForm({
+    brandName: 'Glow Studio',
+    contact: 'riya@glowstudio.in',
+    collaborationType: 'Reel + Story Package',
+    timeline: '2–4 Weeks',
+    budgetInr: 5000,
+    message: 'Would love a skincare launch Reel & 3 Story frames.',
   });
-  assert.equal(good.valid, true);
+  assert.equal(validAtMin.valid, true);
 });
 
 test('sanitizeExternalUrl blocks unsafe javascript: URLs and permits https:', () => {
   assert.equal(
     sanitizeExternalUrl('javascript:alert(1)'),
-    'https://www.instagram.com/miss_muskaan_24/'
+    'https://www.instagram.com/fake_smiileee_04'
   );
   assert.equal(
-    sanitizeExternalUrl('https://nykaa.com/lip-tint'),
-    'https://nykaa.com/lip-tint'
+    sanitizeExternalUrl('https://www.instagram.com/fake_smiileee_04'),
+    'https://www.instagram.com/fake_smiileee_04'
   );
 });
 

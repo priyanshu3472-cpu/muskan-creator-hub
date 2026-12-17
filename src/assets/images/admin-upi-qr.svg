@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" width="260" height="260" role="img" aria-label="Muskaan Boutique Admin UPI QR Code">
+  <rect width="260" height="260" rx="20" fill="#FFFFFF" />
+  <rect x="10" y="10" width="240" height="240" rx="14" fill="#FFF5F7" stroke="#F3D5DC" stroke-width="2" />
+
+  <!-- Top-left finder square -->
+  <rect x="28" y="28" width="56" height="56" rx="6" fill="#1F1A1C" />
+  <rect x="36" y="36" width="40" height="40" rx="3" fill="#FFFFFF" />
+  <rect x="44" y="44" width="24" height="24" rx="2" fill="#D83A56" />
+
+  <!-- Top-right finder square -->
+  <rect x="176" y="28" width="56" height="56" rx="6" fill="#1F1A1C" />
+  <rect x="184" y="36" width="40" height="40" rx="3" fill="#FFFFFF" />
+  <rect x="192" y="44" width="24" height="24" rx="2" fill="#D83A56" />
+
+  <!-- Bottom-left finder square -->
+  <rect x="28" y="176" width="56" height="56" rx="6" fill="#1F1A1C" />
+  <rect x="36" y="184" width="40" height="40" rx="3" fill="#FFFFFF" />
+  <rect x="44" y="192" width="24" height="24" rx="2" fill="#D83A56" />
+
+  <!-- QR data modules (crisp high-contrast geometric pattern) -->
+  <g fill="#1F1A1C">
+    <rect x="96" y="28" width="10" height="10" />
+    <rect x="118" y="28" width="10" height="10" />
+    <rect x="140" y="28" width="10" height="10" />
+    <rect x="154" y="28" width="10" height="10" />
+
+    <rect x="96" y="42" width="10" height="10" />
+    <rect x="108" y="42" width="10" height="10" />
+    <rect x="130" y="42" width="10" height="10" />
+    <rect x="154" y="42" width="10" height="10" />
+
+    <rect x="96" y="56" width="10" height="10" />
+    <rect x="120" y="56" width="10" height="10" />
+    <rect x="142" y="56" width="10" height="10" />
+
+    <rect x="106" y="70" width="10" height="10" />
+    <rect x="130" y="70" width="10" height="10" />
+    <rect x="154" y="70" width="10" height="10" />
+
+    <!-- Middle rows -->
+    <rect x="28" y="96" width="10" height="10" />
+    <rect x="42" y="96" width="10" height="10" />
+    <rect x="68" y="96" width="10" height="10" />
+    <rect x="94" y="96" width="10" height="10" />
+    <rect x="156" y="96" width="10" height="10" />
+    <rect x="180" y="96" width="10" height="10" />
+    <rect x="206" y="96" width="10" height="10" />
+    <rect x="222" y="96" width="10" height="10" />
+
+    <rect x="28" y="110" width="10" height="10" />
+    <rect x="54" y="110" width="10" height="10" />
+    <rect x="82" y="110" width="10" height="10" />
+    <rect x="168" y="110" width="10" height="10" />
+    <rect x="194" y="110" width="10" height="10" />
+    <rect x="222" y="110" width="10" height="10" />
+
+    <rect x="40" y="124" width="10" height="10" />
+    <rect x="68" y="124" width="10" height="10" />
+    <rect x="168" y="124" width="10" height="10" />
+    <rect x="206" y="124" width="10" height="10" />
+
+    <rect x="28" y="138" width="10" height="10" />
+    <rect x="54" y="138" width="10" height="10" />
+    <rect x="82" y="138" width="10" height="10" />
+    <rect x="156" y="138" width="10" height="10" />
+    <rect x="182" y="138" width="10" height="10" />
+    <rect x="196" y="138" width="10" height="10" />
+    <rect x="222" y="138" width="10" height="10" />
+
+    <rect x="28" y="152" width="10" height="10" />
+    <rect x="42" y="152" width="10" height="10" />
+    <rect x="68" y="152" width="10" height="10" />
+    <rect x="96" y="152" width="10" height="10" />
+    <rect x="120" y="152" width="10" height="10" />
+    <rect x="142" y="152" width="10" height="10" />
+    <rect x="170" y="152" width="10" height="10" />
+    <rect x="208" y="152" width="10" height="10" />
+
+    <!-- Bottom right section -->
+    <rect x="96" y="176" width="10" height="10" />
+    <rect x="122" y="176" width="10" height="10" />
+    <rect x="148" y="176" width="10" height="10" />
+    <rect x="176" y="176" width="10" height="10" />
+    <rect x="202" y="176" width="10" height="10" />
+    <rect x="222" y="176" width="10" height="10" />
+
+    <rect x="108" y="190" width="10" height="10" />
+    <rect x="134" y="190" width="10" height="10" />
+    <rect x="160" y="190" width="10" height="10" />
+    <rect x="188" y="190" width="10" height="10" />
+    <rect x="212" y="190" width="10" height="10" />
+
+    <rect x="96" y="204" width="10" height="10" />
+    <rect x="120" y="204" width="10" height="10" />
+    <rect x="146" y="204" width="10" height="10" />
+    <rect x="176" y="204" width="10" height="10" />
+    <rect x="222" y="204" width="10" height="10" />
+
+    <rect x="108" y="220" width="10" height="10" />
+    <rect x="134" y="220" width="10" height="10" />
+    <rect x="162" y="220" width="10" height="10" />
+    <rect x="190" y="220" width="10" height="10" />
+    <rect x="208" y="220" width="10" height="10" />
+  </g>
+
+  <!-- Center UPI Emblem -->
+  <rect x="106" y="106" width="48" height="48" rx="10" fill="#FFFFFF" stroke="#D83A56" stroke-width="2" />
+  <text x="130" y="135" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#D83A56">UPI</text>
+</svg>
