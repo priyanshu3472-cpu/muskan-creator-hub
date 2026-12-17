@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Check,
   Heart,
   Minus,
+  Pause,
+  Play,
   Plus,
   ShoppingBag,
   Sparkles,
@@ -30,7 +32,9 @@ export function CustomLetterSection({
   const [quantity, setQuantity] = useState(1);
   const [cartCount, setCartCount] = useState(0);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [imgFailed, setImgFailed] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const [isVideoPaused, setIsVideoPaused] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const totalAmount = product.priceInr * quantity;
 
@@ -48,6 +52,18 @@ export function CustomLetterSection({
     setQuantity(1);
   };
 
+  const handleToggleVideoPlayback = () => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (el.paused) {
+      void el.play();
+      setIsVideoPaused(false);
+    } else {
+      el.pause();
+      setIsVideoPaused(true);
+    }
+  };
+
   return (
     <section
       id="custom-letter"
@@ -62,23 +78,48 @@ export function CustomLetterSection({
             {product.title}
           </h2>
           <p className="text-sm sm:text-base text-[#63454E] max-w-2xl leading-relaxed">
-            Send a real handwritten keepsake by post to someone special. Select your
-            copies and click Buy Now or Add to Cart to enter your details, write your
-            letter, and complete UPI payment.
+            Send a real handwritten keepsake by post to someone special. Watch our
+            step-by-step postal journey, select your copies, and click Buy Now or Add to
+            Cart to begin.
           </p>
         </div>
 
         <article className="bg-[#FFFDF9] rounded-[24px] border border-[#D4AF37]/40 overflow-hidden shadow-[0_24px_54px_-30px_rgba(36,6,16,0.3)] grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          {/* Left Editorial Product Photo */}
-          <div className="lg:col-span-6 relative min-h-[280px] sm:min-h-[340px] bg-[#3A0C1D] overflow-hidden">
-            {!imgFailed && product.imageUrl ? (
-              <img
-                src={product.imageUrl}
-                alt={product.title}
-                referrerPolicy="no-referrer"
-                onError={() => setImgFailed(true)}
-                className="w-full h-full object-cover"
-              />
+          {/* Left Animated Process Video Showcase (3:4 matching story illustrations) */}
+          <div className="lg:col-span-5 relative aspect-[3/4] bg-[#FDF1F4] overflow-hidden">
+            {!videoFailed ? (
+              <>
+                <video
+                  ref={videoRef}
+                  src="/assets/letter_journey.mp4"
+                  poster="/assets/letter_journey_poster.jpg"
+                  data-testid="letter-process-video"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  aria-label="How your Physical Letter order is received, printed, packed, shipped via India Post, and delivered"
+                  onError={() => setVideoFailed(true)}
+                  onPlay={() => setIsVideoPaused(false)}
+                  onPause={() => setIsVideoPaused(true)}
+                  className="w-full h-full object-cover"
+                />
+
+                <button
+                  type="button"
+                  onClick={handleToggleVideoPlayback}
+                  aria-label={isVideoPaused ? 'Play journey video' : 'Pause journey video'}
+                  data-testid="letter-video-toggle-btn"
+                  className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[#240610]/75 hover:bg-[#240610] text-[#FAF4ED] border border-[#D4AF37]/45 backdrop-blur-xs inline-flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  {isVideoPaused ? (
+                    <Play className="w-4 h-4 translate-x-0.5 text-[#E8CA6E]" />
+                  ) : (
+                    <Pause className="w-4 h-4 text-[#E8CA6E]" />
+                  )}
+                </button>
+              </>
             ) : (
               <div className="w-full h-full bg-gradient-to-br from-[#3A0C1D] to-[#240610] flex flex-col items-center justify-center p-8 text-center">
                 <Sparkles className="w-9 h-9 text-[#E8CA6E] mb-2" />
@@ -87,18 +128,10 @@ export function CustomLetterSection({
                 </span>
               </div>
             )}
-
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#19040B]/75 via-[#19040B]/30 to-transparent" />
-            <div className="pointer-events-none absolute bottom-4 left-5 right-5 flex items-center justify-between gap-3 text-[#FAF4ED]">
-              <span className="font-display italic text-sm sm:text-base">
-                &ldquo;Written from the heart, sealed &amp; mailed to their door&rdquo;
-              </span>
-              <Heart className="w-4 h-4 fill-[#E8CA6E]/80 text-[#E8CA6E] shrink-0" />
-            </div>
           </div>
 
           {/* Right Compact Purchase Panel */}
-          <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div className="space-y-4">
               <div className="flex items-baseline justify-between gap-3 pb-4 border-b border-[#E6D5C8]">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#8A1538]">
