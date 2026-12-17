@@ -76,7 +76,7 @@ export function HeroSection({
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[46px] rounded-xl bg-[#4F1228]/80 border border-[#D4AF37]/40 hover:border-[#E8CA6E] hover:bg-[#5E1630] text-[#FAF4ED] text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Heart className="w-4 h-4 text-[#E8CA6E]" />
-                <span>Send Pookie Letter</span>
+                <span>Send Physical Letter</span>
               </button>
             </div>
           </div>

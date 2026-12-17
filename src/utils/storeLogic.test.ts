@@ -33,10 +33,10 @@ test('COLLAB_PACKAGES exposes creator deal options starting at ₹5,000+', () =>
   );
 });
 
-test('DEFAULT_HUB_STATE strictly contains only Custom Letter product', () => {
+test('DEFAULT_HUB_STATE strictly contains only Physical Letter to Your Loved Ones product', () => {
   assert.equal(DEFAULT_HUB_STATE.products.length, 1);
   assert.equal(DEFAULT_HUB_STATE.products[0].id, CUSTOM_LETTER_PRODUCT.id);
-  assert.equal(DEFAULT_HUB_STATE.products[0].title, 'Pookie Custom Letter');
+  assert.equal(DEFAULT_HUB_STATE.products[0].title, 'Physical Letter to Your Loved Ones');
 });
 
 test('cart state helpers handle Custom Letter adding, quantity updates, removal, and totals', () => {

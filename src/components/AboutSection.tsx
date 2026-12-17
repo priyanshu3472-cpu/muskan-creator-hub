@@ -36,9 +36,9 @@ export function AboutSection({
             <p className="text-sm sm:text-base text-[#EADCD4] leading-relaxed">
               Known online as <span className="text-[#E8CA6E] font-medium">{handle}</span>,
               Muskaan blends high-retention beauty &amp; ethnic styling storytelling with
-              a deeply personal handwritten stationery atelier. Whether partnering with
-              emerging Indian skincare labels or writing a Pookie Custom Letter, every
-              detail is built on warmth and authenticity.
+              a deeply personal handwritten stationery service. Whether partnering with
+              emerging Indian skincare labels or packing and posting a Physical Letter to
+              your loved ones across India, every detail is crafted with warmth.
             </p>
 
             {/* Unboxed Metadata Pills Replacement */}

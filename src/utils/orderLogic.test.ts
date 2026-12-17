@@ -138,7 +138,7 @@ test('buildOrderEmailAlertMailto and buildOrderWhatsAppAlertUrl embed Custom Let
     items: [
       {
         id: 'prod-custom-letter',
-        title: 'Pookie Custom Letter',
+        title: 'Physical Letter to Your Loved Ones',
         priceInr: 299,
         quantity: 1,
       },

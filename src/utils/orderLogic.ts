@@ -259,7 +259,7 @@ export function validateOrderCheckoutForm(
   const letterMsg = input.letterMessage.trim();
   if (letterMsg.length < 10 || letterMsg.length > 3000) {
     errors.letterMessage =
-      'Please write your Custom Letter message (10–3000 characters).';
+      'Please write your letter message (10–3000 characters).';
   }
 
   const sName = input.senderName.trim();
@@ -337,7 +337,7 @@ export function buildItemSummary(items: readonly OrderLineItem[]): string {
   const raw = items
     .map((item) => `${item.title} x${item.quantity}`)
     .join(', ');
-  if (raw.length <= 180) return raw || 'Pookie Custom Letter';
+  if (raw.length <= 180) return raw || 'Physical Letter to Your Loved Ones';
   return `${raw.slice(0, 177)}...`;
 }
 
@@ -402,7 +402,7 @@ function buildOrderAlertMessageLines(order: OrderEmailPayload): string[] {
   );
 
   return [
-    `New Custom Letter Order — Muskaan Boutique (@fake_smiileee_04)`,
+    `New Physical Letter Order — Muskaan Boutique (@fake_smiileee_04)`,
     ``,
     `Order ID: ${order.orderId}`,
     `Approval Status: Pending Admin Approval`,
@@ -418,8 +418,8 @@ function buildOrderAlertMessageLines(order: OrderEmailPayload): string[] {
     order.senderEmail ? `Sender Email: ${order.senderEmail}` : null,
     `Sender Address: ${order.senderAddress}`,
     ``,
-    `Receiver: ${order.receiverName} (${order.receiverPhone})`,
-    `Receiver Delivery Address: ${order.receiverAddress}`,
+    `Loved One (Receiver): ${order.receiverName} (${order.receiverPhone})`,
+    `Postal Delivery Address: ${order.receiverAddress}`,
     ``,
     `Letter Message Preview: ${order.letterMessage.slice(0, 180)}${order.letterMessage.length > 180 ? '...' : ''}`,
     ``,
@@ -428,7 +428,7 @@ function buildOrderAlertMessageLines(order: OrderEmailPayload): string[] {
     ``,
     `Total Amount: ${formatInr(order.totalAmount)}`,
     ``,
-    `Action Required: Review, approve ("Approve Order"), and print letter inside Admin Panel.`,
+    `Action Required: Verify payment, approve ("Approve Order"), print letter, and dispatch via India Post.`,
   ].filter((line): line is string => line !== null);
 }
 
@@ -436,7 +436,7 @@ export function buildOrderEmailAlertMailto(
   order: OrderEmailPayload,
   recipientEmail: string = ADMIN_ALERT_EMAIL
 ): string {
-  const subject = `[New Custom Letter ${order.orderId}] ${formatInr(order.totalAmount)} · ${formatPaymentMethodLabel(order.paymentMethod)}`;
+  const subject = `[New Physical Letter ${order.orderId}] ${formatInr(order.totalAmount)} · ${formatPaymentMethodLabel(order.paymentMethod)}`;
   const body = buildOrderAlertMessageLines(order).join('\n');
 
   return `mailto:${encodeURIComponent(recipientEmail)}?subject=${encodeURIComponent(
@@ -452,17 +452,17 @@ export function buildOrderWhatsAppAlertUrl(order: OrderEmailPayload): string {
 export function buildCustomerTrackingEmailMailto(order: OrderRecord): string | null {
   const recipient = (order.senderEmail || order.customerEmail).trim();
   if (!recipient) return null;
-  const subject = `Custom Letter Order Update (${order.orderId}) — ${order.trackingStage}`;
+  const subject = `Physical Letter Order Update (${order.orderId}) — ${order.trackingStage}`;
   const body = [
     `Hi ${order.senderName || order.customerName},`,
     ``,
-    `Here is an update on your Custom Letter order ${order.orderId} for ${order.receiverName || 'your recipient'}:`,
+    `Here is an update on your Physical Letter order ${order.orderId} for ${order.receiverName || 'your loved one'}:`,
     `Status: ${order.trackingStage}`,
     `Payment: ${formatPaymentStatusLabel(order.paymentStatus)}`,
-    order.courierTrackingId ? `Courier / Tracking ID: ${order.courierTrackingId}` : null,
+    order.courierTrackingId ? `India Post / Courier Tracking ID: ${order.courierTrackingId}` : null,
     order.trackingNote ? `Note: ${order.trackingNote}` : null,
     ``,
-    `You can track your live status anytime on Muskaan's website under "My Profile" using ${order.orderId}.`,
+    `You can track your live postal dispatch status anytime on Muskaan's website under "My Profile" using ${order.orderId}.`,
   ]
     .filter((line): line is string => line !== null)
     .join('\n');

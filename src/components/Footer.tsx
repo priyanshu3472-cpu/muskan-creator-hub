@@ -27,7 +27,7 @@ export function Footer({
               {creatorName}
             </p>
             <p className="text-xs text-[#C7B3AB]">
-              Creator Collaborations &amp; Pookie Custom Letter Boutique
+              Creator Collaborations &amp; Physical Letter Postal Boutique
             </p>
           </div>
 
@@ -54,7 +54,7 @@ export function Footer({
               onClick={() => onNavigate('custom-letter')}
               className="hover:text-[#E8CA6E] transition-colors cursor-pointer"
             >
-              Custom Letter
+              Physical Letter
             </button>
             <button
               type="button"

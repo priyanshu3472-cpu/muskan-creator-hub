@@ -22,8 +22,8 @@ const MENU_ITEMS = [
   },
   {
     id: 'custom-letter',
-    label: 'Pookie Custom Letter',
-    subtitle: 'Write your letter & choose COD or UPI QR',
+    label: 'Physical Letter to Loved Ones',
+    subtitle: 'Write, pay via UPI & post across India',
     action: 'scroll',
   },
   { id: 'about', label: 'About', subtitle: 'Audience reach & creator story', action: 'scroll' },

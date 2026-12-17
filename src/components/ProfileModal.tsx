@@ -132,8 +132,8 @@ function CustomerTrackingTimelineCard({
           </div>
           <p className="text-xs text-[#63454E] leading-relaxed">
             {record.paymentMethod === 'DIRECT_QR'
-              ? 'Your UPI payment screenshot has been received and is awaiting Admin verification.'
-              : 'Your Cash on Delivery letter order is queued for manual Admin approval.'}
+              ? 'Your UPI payment screenshot has been received and is awaiting Admin verification before packing & postal dispatch.'
+              : 'Your legacy letter order is queued for manual Admin approval.'}
           </p>
         </div>
       ) : (
@@ -363,7 +363,7 @@ function AdminOrderCard({
       {order.letterMessage && (
         <div className="p-3.5 rounded-xl bg-[#FFFDF9] border border-[#E6D5C8] space-y-1">
           <p className="text-[11px] font-semibold text-[#8A1538]">
-            Custom Letter Message
+            Physical Letter Message
           </p>
           <p className="text-xs sm:text-sm text-[#220A12] whitespace-pre-wrap leading-relaxed">
             {order.letterMessage}
@@ -424,8 +424,8 @@ function AdminOrderCard({
         <div className="pt-2 border-t border-[#E6D5C8] flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-[#63454E]">
             {order.paymentMethod === 'DIRECT_QR'
-              ? 'Verify UPI payment screenshot before unlocking shipment tracking.'
-              : 'Approve COD letter order to move into dispatch preparation.'}
+              ? 'Verify UPI payment screenshot before packing & posting this letter.'
+              : 'Approve legacy order to move into postal dispatch preparation.'}
           </p>
           <button
             type="button"
@@ -1054,8 +1054,8 @@ export function ProfileModal({
                         Customer Login
                       </h4>
                       <p className="mt-1 text-xs sm:text-sm text-[#63454E] leading-relaxed">
-                        Sign in to view your Custom Letter orders, track live dispatch
-                        status, and save sender defaults.
+                        Sign in to view your Physical Letter orders, track live postal
+                        dispatch status, and save sender defaults.
                       </p>
                     </div>
                     <p className="text-xs font-semibold text-[#8A1538]">
@@ -1120,7 +1120,7 @@ export function ProfileModal({
                     {customerMode === 'signup' ? 'Create Customer Account' : 'Customer Login'}
                   </h3>
                   <p className="text-xs text-[#63454E] mt-1">
-                    Access your Custom Letter order history and live dispatch updates.
+                    Access your Physical Letter order history and live postal updates.
                   </p>
                 </div>
 
@@ -1246,7 +1246,7 @@ export function ProfileModal({
                     Admin Login
                   </h3>
                   <p className="text-xs text-[#63454E] mt-1 leading-relaxed">
-                    Sign in with your authorized Admin credentials to manage Custom Letter
+                    Sign in with your authorized Admin credentials to manage Physical Letter
                     orders and Collaboration deals.
                   </p>
                 </div>
@@ -1456,7 +1456,7 @@ export function ProfileModal({
 
                   {loadingCustomerOrders && customerOrders.length === 0 ? (
                     <div className="py-12 text-center text-sm text-[#63454E]">
-                      Loading your Custom Letter orders...
+                      Loading your Physical Letter orders...
                     </div>
                   ) : customerOrders.length === 0 ? (
                     <div className="p-8 rounded-2xl bg-[#FFFDF9] border border-[#E6D5C8] text-center space-y-2">
@@ -1465,7 +1465,7 @@ export function ProfileModal({
                         No orders linked yet
                       </p>
                       <p className="text-xs text-[#63454E] max-w-sm mx-auto">
-                        Orders you submit from Custom Letter appear here automatically, or
+                        Orders you submit from Physical Letter appear here automatically, or
                         you can enter an Order ID / phone number above to check live status.
                       </p>
                     </div>
@@ -1515,7 +1515,7 @@ export function ProfileModal({
                         Saved Sender Details
                       </h4>
                       <p className="text-xs text-[#63454E]">
-                        Pre-fills your From details whenever you compose a Custom Letter.
+                        Pre-fills your From details whenever you compose a Physical Letter.
                       </p>
                     </div>
 
@@ -1674,7 +1674,7 @@ export function ProfileModal({
                         Section 1
                       </p>
                       <h3 className="font-display text-lg font-semibold text-[#220A12]">
-                        Custom Letter Store &amp; Orders
+                        Physical Letter Store &amp; Orders
                       </h3>
                     </div>
                   </div>
@@ -1731,7 +1731,7 @@ export function ProfileModal({
 
                   {loadingDashboard && orders.length === 0 ? (
                     <div className="py-10 text-center text-sm text-[#63454E]">
-                      Loading Custom Letter orders...
+                      Loading Physical Letter orders...
                     </div>
                   ) : filteredOrders.length === 0 ? (
                     <div className="p-6 rounded-2xl bg-white border border-[#E6D5C8] text-center space-y-1">
@@ -1739,7 +1739,7 @@ export function ProfileModal({
                         No orders in this filter
                       </p>
                       <p className="text-xs text-[#63454E]">
-                        Customer COD and Direct QR Custom Letter orders will appear here.
+                        UPI QR Physical Letter orders will appear here once submitted.
                       </p>
                     </div>
                   ) : (
@@ -1927,7 +1927,7 @@ export function ProfileModal({
                   Print Letter &amp; Address · {printOrder.orderId}
                 </p>
                 <p className="text-xs text-[#63454E]">
-                  Envelope mailing label + Custom Letter sheet
+                  Envelope mailing label + Physical Letter sheet
                 </p>
               </div>
 
@@ -1960,7 +1960,7 @@ export function ProfileModal({
                 <div className="flex items-start justify-between border-b border-[#E6D5C8] pb-4">
                   <div>
                     <p className="font-display text-xl font-bold">
-                      Pookie Custom Letter
+                      Physical Letter to Your Loved Ones
                     </p>
                     <p className="text-xs text-[#63454E]">
                       Muskaan Boutique (@fake_smiileee_04)
@@ -1974,7 +1974,7 @@ export function ProfileModal({
                       })}
                     </p>
                     <p>
-                      {printOrder.paymentMethod === 'COD' ? 'COD' : 'Prepaid QR'} ·{' '}
+                      {printOrder.paymentMethod === 'COD' ? 'Legacy COD' : 'Prepaid UPI QR'} ·{' '}
                       {formatInr(printOrder.totalAmount)}
                     </p>
                   </div>

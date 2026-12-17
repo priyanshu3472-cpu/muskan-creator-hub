@@ -162,11 +162,11 @@ export const COLLAB_CLIENT_TYPES: readonly string[] = [
 
 export const CUSTOM_LETTER_PRODUCT: StoreProduct = {
   id: 'prod-custom-letter',
-  title: 'Pookie Custom Letter',
-  note: 'Handwritten in cursive on blush cotton stationery and sealed in a signature rose envelope — crafted with heart and delivered across India.',
+  title: 'Physical Letter to Your Loved Ones',
+  note: 'Write your message online and we handwrite it on 300 GSM blush cotton paper, seal it in a rose envelope, pack it securely, and send it by India Post straight to your loved one’s address.',
   priceInr: 299,
   kind: 'own',
-  brandLabel: 'Signature Atelier Edition',
+  brandLabel: 'Handwritten & Mailed Across India',
   imageUrl: '/src/assets/images/pookie_letter_edition_1797497226021.jpg',
 };
 
@@ -180,7 +180,7 @@ export const DEFAULT_HUB_STATE: CreatorHubState = {
   handle: '@fake_smiileee_04',
   instagramUrl: 'https://www.instagram.com/fake_smiileee_04',
   tagline: 'Fashion, Beauty & Luxury Creator Hub',
-  bio: 'Partner with Muskaan for authentic beauty & fashion storytelling, or commission a handwritten Pookie Custom Letter crafted with warmth and delivered across India.',
+  bio: 'Partner with Muskaan for authentic beauty & fashion storytelling, or send a real Physical Letter to your loved ones — handwritten, packed, and posted to their doorstep across India.',
   avatarUrl: '/src/assets/images/muskan_maroon_chibi_hero_1797248705659.jpg',
   products: [CUSTOM_LETTER_PRODUCT],
   metrics: [

@@ -64,7 +64,7 @@ export function Navbar({
             }}
             className="hover:text-[#E8CA6E] transition-colors whitespace-nowrap shrink-0 py-1.5"
           >
-            Custom Letter
+            Physical Letter
           </a>
           <a
             href="#about"
